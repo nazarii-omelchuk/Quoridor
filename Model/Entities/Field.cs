@@ -34,19 +34,19 @@ public class Field
             _walls.Any(placedWall => placedWall.Position == wall.Position);
     }
 
-    public Error? MovePlayer(Player player, Point newPoint)
+    public Error? MovePlayer(PlayerNumber playerNumber, Point newPoint)
     {
         if (!IsValid(newPoint))
             return new Error("Incorrect player position");
         if (IsPointTaken(newPoint))
         {
-            if (GetPlayerPosition(player) == newPoint)
+            if (GetPlayerPosition(playerNumber) == newPoint)
             {
                 return new Error("Cant move to cell where are you currently");
             }
             return new Error("Cell is already taken by opponent");
         }
-        SetPlayerPosition(player, newPoint);
+        SetPlayerPosition(playerNumber, newPoint);
         return null;
         
         bool IsValid(Point point) => point.X is >= 0 and < FieldWidth && 
@@ -55,14 +55,14 @@ public class Field
         bool IsPointTaken(Point point) => point == Player1Position || point == Player2Position;
     }
 
-    private Point GetPlayerPosition(Player player)
+    private Point GetPlayerPosition(PlayerNumber playerNumber)
     {
-        return player is Player.First ? Player1Position : Player2Position;
+        return playerNumber is PlayerNumber.First ? Player1Position : Player2Position;
     }
 
-    private void SetPlayerPosition(Player player, Point newPosition)
+    private void SetPlayerPosition(PlayerNumber playerNumber, Point newPosition)
     {
-        if (player is Player.First)
+        if (playerNumber is PlayerNumber.First)
             Player1Position = newPosition;
         else
             Player2Position = newPosition;
