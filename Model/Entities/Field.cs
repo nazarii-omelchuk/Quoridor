@@ -4,8 +4,8 @@ namespace Quoridor.Model.Entities;
 
 public class Field
 {
-    private const int FieldHeight = 9;
-    private const int FieldWidth = 9;
+    public const int Height = 9;
+    public const int Width = 9;
 
     public Player Player1 { get; }
     public Player Player2 { get; }
@@ -29,8 +29,8 @@ public class Field
         player.Position = newPosition;
         return new Ok<Error>();
 
-        bool IsValid(Point point) => point.X is >= 0 and < FieldWidth &&
-                                     point.Y is >= 0 and < FieldHeight;
+        bool IsValid(Point point) => point.X is >= 0 and < Width &&
+                                     point.Y is >= 0 and < Height;
 
         bool IsPointTaken(Point point) => point == Player1.Position || point == Player2.Position;
     }
@@ -47,8 +47,8 @@ public class Field
         _walls.Add(newWall);
         return new Ok<Error>();
         
-        bool IsValid(Wall wall) => wall.Position.X is >= 0 and < FieldWidth && 
-                                   wall.Position.Y is >= 0 and < FieldHeight;
+        bool IsValid(Wall wall) => wall.Position.X is >= 0 and < Width &&
+                                   wall.Position.Y is >= 0 and < Height;
         
         bool OverlapsWithPlacedWall(Wall wall) =>
             _walls.Any(placedWall => placedWall.Position == wall.Position);
