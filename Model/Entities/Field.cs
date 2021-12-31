@@ -40,7 +40,7 @@ public class Field
 
     public Result<Error> PlaceWall(Wall newWall)
     {
-        if (IsValid(newWall))
+        if (!IsValid(newWall))
             return new Error($"Wall {newWall} is invalid wall position");
         if (OverlapsWithPlacedWall(newWall))
             return new Error($"Wall {newWall} overlaps with placed one");
