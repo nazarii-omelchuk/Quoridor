@@ -13,7 +13,7 @@ public class Field
     public IReadOnlyCollection<Wall> Walls => _walls.AsReadOnly();
     private List<Wall> _walls = new();
 
-    Field(Player player1, Player player2)
+    public Field(Player player1, Player player2)
     {
         Player1 = player1;
         Player2 = player2;
