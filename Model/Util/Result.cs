@@ -1,4 +1,4 @@
-﻿namespace Quoridor.Model.Entities;
+﻿namespace Quoridor.Model.Util;
 
 // TODO make class more convenient to use
 public abstract class Result<E>
