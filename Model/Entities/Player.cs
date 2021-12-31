@@ -1,3 +1,15 @@
 ﻿namespace Quoridor.Model.Entities;
 
-public record Player(PlayerNumber Number, int WallAmount, Point Position);
+public class Player
+{
+    public readonly PlayerNumber Number;
+    public int WallAmount { get; }
+    public Point Position { get; set; }
+
+    public Player(PlayerNumber number, int wallAmount, Point position)
+    {
+        Number = number;
+        WallAmount = wallAmount;
+        Position = position;
+    }
+}
