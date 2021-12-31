@@ -1,4 +1,6 @@
-﻿namespace Quoridor.Model.Entities;
+﻿using Quoridor.Model.Util;
+
+namespace Quoridor.Model.Entities;
 
 public class Field
 {
