@@ -39,9 +39,9 @@ public class Field
     public Error? PlaceWall(Wall newWall)
     {
         if (IsValid(newWall))
-            return new Error("Invalid wall position");
+            return new Error($"Wall {newWall} is invalid wall position");
         if (OverlapsWithPlacedWall(newWall))
-            return new Error("Wall overlaps with placed one");
+            return new Error($"Wall {newWall} overlaps with placed one");
         _walls.Add(newWall);
         return null;
         
