@@ -17,7 +17,7 @@ public class Field
         Player2 = player2;
     }
 
-    public Error? MovePlayer(PlayerNumber playerNumber, Point newPosition)
+    public Result<Error> MovePlayer(PlayerNumber playerNumber, Point newPosition)
     {
         if (!IsValid(newPosition))
             return new Error($"{newPosition} is incorrect player position");
@@ -25,7 +25,7 @@ public class Field
         if (IsPointTaken(newPosition))
             return new Error($"Point {newPosition} is already taken by this or other player");
         player.Position = newPosition;
-        return null;
+        return new Ok<Error>();
 
         bool IsValid(Point point) => point.X is >= 0 and < FieldWidth &&
                                      point.Y is >= 0 and < FieldHeight;
@@ -36,14 +36,14 @@ public class Field
     private Player GetPlayer(PlayerNumber number) =>
         number is PlayerNumber.First ? Player1 : Player2;
 
-    public Error? PlaceWall(Wall newWall)
+    public Result<Error> PlaceWall(Wall newWall)
     {
         if (IsValid(newWall))
             return new Error($"Wall {newWall} is invalid wall position");
         if (OverlapsWithPlacedWall(newWall))
             return new Error($"Wall {newWall} overlaps with placed one");
         _walls.Add(newWall);
-        return null;
+        return new Ok<Error>();
         
         bool IsValid(Wall wall) => wall.Position.X is >= 0 and < FieldWidth && 
                                    wall.Position.Y is >= 0 and < FieldHeight;
