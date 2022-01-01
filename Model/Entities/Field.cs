@@ -35,7 +35,7 @@ public class Field
         bool IsPointTaken(Point point) => point == Player1.Position || point == Player2.Position;
     }
 
-    private Player GetPlayer(PlayerNumber number) =>
+    public Player GetPlayer(PlayerNumber number) =>
         number is PlayerNumber.First ? Player1 : Player2;
 
     public Result<Error> PlaceWall(Wall newWall)
