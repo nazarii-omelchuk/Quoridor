@@ -80,4 +80,22 @@ public class FieldTests
     {
         Assert.IsTrue(_field.PlaceWall(wall).IsOk);
     }
+
+    private static readonly Point[] FreePositionsOnField = {
+        new(1, 1),
+        new(5, 5),
+        new(3, 3),
+        new(8, 3)
+    };
+    [Test]
+    public void Player_position_is_assigned_correctly(
+        [Values(PlayerNumber.First, PlayerNumber.Second)]
+        PlayerNumber playerNumber,
+        
+        [ValueSourceAttribute(nameof(FreePositionsOnField))]
+        Point position)
+    {
+        _field.MovePlayer(playerNumber, position);
+        Assert.AreEqual(_field.GetPlayer(playerNumber).Position, position);
+    }
 }
