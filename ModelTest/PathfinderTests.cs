@@ -39,7 +39,7 @@ public abstract class AbstractPathfinderTests
         _field.PlaceWall(new Wall(Orientation.Horizontal, new Point(0, 5)));
         Option<int> shortestPath = _pathFinder.FindShortestPathLenght(from, to);
         Assert.True(shortestPath.HasValue);
-        Assert.AreEqual(10, shortestPath.Get());
+        Assert.AreEqual(12, shortestPath.Get());
     }
 }
 
