@@ -102,6 +102,8 @@ public class DepthSearchPathfinder : IPathFinder
         // TODO add check for walls change
         if (_field is null)
             throw new InvalidOperationException("You must initialize pathfinder before");
+        if (HaveWallsChanged(_field.Walls, _lastWalls))
+            _cells = GenerateFieldCells(_field.Walls);
         return FindRecursively(
             GetCell(from),
             GetCell(to),
@@ -144,5 +146,16 @@ public class DepthSearchPathfinder : IPathFinder
         }
     }
 
+    private bool HaveWallsChanged(IReadOnlyCollection<Wall> walls1, List<Wall> walls2)
+    {
+        if (walls1.Count != walls2.Count)
+            return true;
+        foreach (var (wall1, wall2) in Enumerable.Zip(walls1, walls2))
+        {
+            if (wall1 != wall2)
+                return true;
+        }
+        return false;
+    }
 
 }
