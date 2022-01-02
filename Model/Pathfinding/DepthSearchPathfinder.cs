@@ -112,7 +112,7 @@ public class DepthSearchPathfinder : IPathFinder
             Option<int>.None);
         
         Option<int> FindRecursively(FieldCell start, FieldCell destination,
-            int depth, List<FieldCell> traversedNodes, Option<int> currentShortestPath)
+            int depth, List<FieldCell> traversedNodes, Option<int> shortestPathLenght)
         {
             if (start == destination)
                 return depth;
@@ -130,19 +130,16 @@ public class DepthSearchPathfinder : IPathFinder
                 newNodes.Add(GetCell(start.Position.Left()));
             foreach (var newNode in newNodes)
             {
-                var result = FindRecursively(
-                    newNode, destination, depth + 1, traversedNodes, currentShortestPath);
-                if (result.IsEmpty)
+                Option<int> searchResult = FindRecursively(
+                    newNode, destination, depth + 1, traversedNodes, shortestPathLenght);
+                if (searchResult.IsEmpty)
                     continue;
-                if (currentShortestPath.IsEmpty)
-                {
-                    currentShortestPath = result;
-                }
+                if (shortestPathLenght.IsEmpty)
+                    shortestPathLenght = searchResult;
                 else
-                    currentShortestPath = Math.Min(currentShortestPath.Get(), result.Get());
+                    shortestPathLenght = Math.Min(shortestPathLenght.Get(), searchResult.Get());
             }
-
-            return currentShortestPath;
+            return shortestPathLenght;
         }
     }
 
