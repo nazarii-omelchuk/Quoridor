@@ -5,7 +5,21 @@ namespace Quoridor.Model.Pathfinding;
 
 public class DepthSearchPathfinder : IPathFinder
 {
-    private FieldCell[,] _cells = new FieldCell[Field.Height, Field.Height];
+
+    private class DijkstraFieldCell : FieldCell
+    {
+        public int Distance { get; set; }
+
+        public DijkstraFieldCell(Point Position,
+            bool WayUpExists, bool WayRightExist,
+            bool WayDownExists, bool WayLeftExists,
+            int distance=Int32.MaxValue) :
+            base(Position, WayUpExists, WayRightExist, WayDownExists, WayLeftExists)
+        {
+            Distance = distance;
+        }
+    }
+    private DijkstraFieldCell[,] _cells = new DijkstraFieldCell[Field.Height, Field.Height];
     private Field? _field;
     private List<Wall> _lastWalls = new();
 
@@ -20,7 +34,7 @@ public class DepthSearchPathfinder : IPathFinder
         _lastWalls = new List<Wall>();
     }
 
-    private FieldCell[,] GenerateFieldCells(IEnumerable<Wall> walls)
+    private DijkstraFieldCell[,] GenerateFieldCells(IEnumerable<Wall> walls)
     {
         var cells = GenerateClearFieldCells();
         foreach (var wall in walls)
@@ -35,9 +49,9 @@ public class DepthSearchPathfinder : IPathFinder
     /// <summary>
     /// Generates field cells for field without walls
     /// </summary>
-    private FieldCell[,] GenerateClearFieldCells()
+    private DijkstraFieldCell[,] GenerateClearFieldCells()
     {
-        var cells = new FieldCell[Field.Height, Field.Width];
+        var cells = new DijkstraFieldCell[Field.Height, Field.Width];
         var coordinates =
             from x in Enumerable.Range(0, Field.Height)
             from y in Enumerable.Range(0, Field.Width)
@@ -45,7 +59,7 @@ public class DepthSearchPathfinder : IPathFinder
         foreach (var (x, y) in coordinates)
         {
             var cellPosition = new Point(x, y);
-            var fieldCell = new FieldCell(
+            var fieldCell = new DijkstraFieldCell(
                 Position: cellPosition,
                 WayUpExists:   !IsOnTopEdge(cellPosition),
                 WayLeftExists: !IsOnLeftEdge(cellPosition),
@@ -64,7 +78,7 @@ public class DepthSearchPathfinder : IPathFinder
     /// <summary>
     /// Blocks ways closed by new wall on field cells
     /// </summary>
-    private void BlockWays(FieldCell[,] cells, Wall newWall)
+    private void BlockWays(DijkstraFieldCell[,] cells, Wall newWall)
     {
         var (wallOrientation, wallPosition) = newWall;
         if (wallOrientation is Orientation.Horizontal)
@@ -91,10 +105,10 @@ public class DepthSearchPathfinder : IPathFinder
         }
     }
 
-    private FieldCell GetCell(Point coordinates) =>
+    private DijkstraFieldCell GetCell(Point coordinates) =>
         GetCell(_cells, coordinates);
 
-    private FieldCell GetCell(FieldCell[,] fieldCells, Point coordinates) =>
+    private DijkstraFieldCell GetCell(DijkstraFieldCell[,] fieldCells, Point coordinates) =>
         fieldCells[coordinates.Y, coordinates.X];
 
     public Option<int> FindShortestPathLenght(Point from, Point to)
@@ -104,43 +118,50 @@ public class DepthSearchPathfinder : IPathFinder
             throw new InvalidOperationException("You must initialize pathfinder before");
         if (HaveWallsChanged(_field.Walls, _lastWalls))
             _cells = GenerateFieldCells(_field.Walls);
-        return FindRecursively(
-            GetCell(from),
-            GetCell(to),
-            0,
-            new List<FieldCell>(),
-            Option<int>.None);
-        
-        Option<int> FindRecursively(FieldCell start, FieldCell destination,
-            int depth, List<FieldCell> traversedNodes, Option<int> shortestPathLenght)
+
+        var startNode = GetCell(from);
+        startNode.Distance = 0;
+        var endNode = GetCell(to);
+        var unvisitedNodes = new Queue<DijkstraFieldCell>();
+        var visitedNodes = new List<DijkstraFieldCell>();
+        unvisitedNodes.Enqueue(startNode);
+        while (unvisitedNodes.Any())
         {
-            if (start == destination)
-                return depth;
-            if (traversedNodes.Contains(start))
-                return Option<int>.None;
-            traversedNodes.Add(start);
-            var newNodes = new List<FieldCell>();
-            if (start.WayUpExists)
-                newNodes.Add(GetCell(start.Position.Up()));
-            if (start.WayRightExist)
-                newNodes.Add(GetCell(start.Position.Right()));
-            if (start.WayDownExists)
-                newNodes.Add(GetCell(start.Position.Down()));
-            if (start.WayLeftExists)
-                newNodes.Add(GetCell(start.Position.Left()));
-            foreach (var newNode in newNodes)
+            var node = unvisitedNodes.Dequeue();
+            visitedNodes.Add(node);
+            foreach (var neighbour in GetReachableNeighbours(node))
             {
-                Option<int> searchResult = FindRecursively(
-                    newNode, destination, depth + 1, traversedNodes, shortestPathLenght);
-                if (searchResult.IsEmpty)
-                    continue;
-                if (shortestPathLenght.IsEmpty)
-                    shortestPathLenght = searchResult;
-                else
-                    shortestPathLenght = Math.Min(shortestPathLenght.Get(), searchResult.Get());
+                neighbour.Distance =  Math.Min(neighbour.Distance, node.Distance + 1);
+                if (!visitedNodes.Contains(neighbour))
+                    unvisitedNodes.Enqueue(neighbour);
             }
-            return shortestPathLenght;
         }
+        if (endNode.Distance == Int32.MaxValue)
+            return Option<int>.None;
+        return endNode.Distance;
+    }
+
+    private List<DijkstraFieldCell> GetReachableNeighbours(DijkstraFieldCell cell)
+    {
+        var reachableNeighbours = new List<DijkstraFieldCell>();
+        if (cell.WayUpExists)
+        {
+            reachableNeighbours.Add(GetCell(cell.Position.Up()));
+        }
+        if (cell.WayRightExist)
+        {
+            reachableNeighbours.Add(GetCell(cell.Position.Right()));
+        }
+        if (cell.WayDownExists)
+        {
+            reachableNeighbours.Add(GetCell(cell.Position.Down()));
+        }
+        if (cell.WayLeftExists)
+        {
+            reachableNeighbours.Add(GetCell(cell.Position.Left()));
+        }
+
+        return reachableNeighbours;
     }
 
     private bool HaveWallsChanged(IReadOnlyCollection<Wall> walls1, List<Wall> walls2)
