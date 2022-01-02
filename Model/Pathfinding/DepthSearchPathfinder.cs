@@ -16,13 +16,20 @@ public class DepthSearchPathfinder : IPathFinder
     public void Init(Field field)
     {
         _field = field;
-        _cells = GenerateClearFieldCells();
+        _cells = GenerateFieldCells(_field.Walls);
         _lastWalls = new List<Wall>();
-        foreach (var wall in _field.Walls)
+    }
+
+    private FieldCell[,] GenerateFieldCells(IEnumerable<Wall> walls)
+    {
+        var cells = GenerateClearFieldCells();
+        foreach (var wall in walls)
         {
-            BlockWays(wall);
+            BlockWays(cells, wall);
             _lastWalls.Add(wall);
         }
+
+        return cells;
     }
 
     /// <summary>
