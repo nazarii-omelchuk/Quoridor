@@ -3,7 +3,7 @@ using Quoridor.Model.Util;
 
 namespace Quoridor.Model.Pathfinding;
 
-public class DepthSearchPathfinder : IPathFinder
+public class DijkstraPathfinder : IPathFinder
 {
 
     private class DijkstraFieldCell : FieldCell
@@ -23,7 +23,7 @@ public class DepthSearchPathfinder : IPathFinder
     private Field? _field;
     private List<Wall> _lastWalls = new();
 
-    public DepthSearchPathfinder()
+    public DijkstraPathfinder()
     {
     }
     

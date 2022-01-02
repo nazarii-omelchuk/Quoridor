@@ -46,11 +46,11 @@ public abstract class AbstractPathfinderTests
 [TestFixture]
 public class PathfinderTests
 {
-    private class DepthSearchPathFinderTest : AbstractPathfinderTests
+    private class DijkstraPathfinderTest : AbstractPathfinderTests
     {
         protected override IPathFinder CreatePathFinder()
         {
-            return new DepthSearchPathfinder();
+            return new DijkstraPathfinder();
         }
     }
 }
