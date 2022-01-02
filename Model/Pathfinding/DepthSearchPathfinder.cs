@@ -64,28 +64,28 @@ public class DepthSearchPathfinder : IPathFinder
     /// <summary>
     /// Blocks ways closed by new wall on field cells
     /// </summary>
-    private void BlockWays(Wall newWall)
+    private void BlockWays(FieldCell[,] cells, Wall newWall)
     {
         var (wallOrientation, wallPosition) = newWall;
         if (wallOrientation is Orientation.Horizontal)
         {
-            var cellAbove1 = GetCell(wallPosition);
-            var cellAbove2 = GetCell(wallPosition.Up());
+            var cellAbove1 = GetCell(cells, wallPosition);
+            var cellAbove2 = GetCell(cells, wallPosition.Right());
             cellAbove1.WayDownExists = false;
             cellAbove2.WayDownExists = false;
-            var cellBelow1 = GetCell(wallPosition.Down());
-            var cellBelow2 = GetCell(wallPosition.Down().Right());
+            var cellBelow1 = GetCell(cells, wallPosition.Down());
+            var cellBelow2 = GetCell(cells, wallPosition.Down().Right());
             cellBelow1.WayUpExists = false;
             cellBelow2.WayUpExists = false;
         }
         else
         {
-            var cellToLeft1 = GetCell(wallPosition);
-            var cellToLeft2 = GetCell(wallPosition.Down());
+            var cellToLeft1 = GetCell(cells, wallPosition);
+            var cellToLeft2 = GetCell(cells, wallPosition.Down());
             cellToLeft1.WayRightExist = false;
             cellToLeft2.WayRightExist = false;
-            var cellToRight1 = GetCell(wallPosition.Right());
-            var cellToRight2 = GetCell(wallPosition.Right().Down());
+            var cellToRight1 = GetCell(cells, wallPosition.Right());
+            var cellToRight2 = GetCell(cells, wallPosition.Right().Down());
             cellToRight1.WayLeftExists = false;
             cellToRight2.WayLeftExists = false;
         }
