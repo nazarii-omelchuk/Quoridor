@@ -114,10 +114,10 @@ public class DepthSearchPathfinder : IPathFinder
         Option<int> FindRecursively(FieldCell start, FieldCell destination,
             int depth, List<FieldCell> traversedNodes, Option<int> currentShortestPath)
         {
-            if (traversedNodes.Contains(start))
-                return Option<int>.None;
             if (start == destination)
                 return depth;
+            if (traversedNodes.Contains(start))
+                return Option<int>.None;
             traversedNodes.Add(start);
             var newNodes = new List<FieldCell>();
             if (start.WayUpExists)
