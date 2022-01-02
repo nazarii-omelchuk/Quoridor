@@ -92,7 +92,10 @@ public class DepthSearchPathfinder : IPathFinder
     }
 
     private FieldCell GetCell(Point coordinates) =>
-        _cells[coordinates.Y, coordinates.Y];
+        GetCell(_cells, coordinates);
+
+    private FieldCell GetCell(FieldCell[,] fieldCells, Point coordinates) =>
+        fieldCells[coordinates.Y, coordinates.X];
 
     public Option<int> FindShortestPathLenght(Point from, Point to)
     {
