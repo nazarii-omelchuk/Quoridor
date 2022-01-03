@@ -70,7 +70,7 @@ public class FieldTests
     private static readonly Wall[] WalidWalls =
     {
         new(Orientation.Horizontal, new Point(5, 0)),
-        new(Orientation.Vertical, new Point(8, 8)),
+        new(Orientation.Vertical, new Point(7, 7)),
         new(Orientation.Horizontal, new Point(0, 0)),
         new(Orientation.Vertical, new Point(3, 4))
     };

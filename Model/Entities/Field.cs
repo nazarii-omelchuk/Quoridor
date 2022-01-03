@@ -46,8 +46,8 @@ public class Field
         _walls.Add(newWall);
         return new Ok<Error>();
         
-        bool IsOnField(Wall wall) => wall.Position.X is >= 0 and < Width &&
-                                   wall.Position.Y is >= 0 and < Height;
+        bool IsOnField(Wall wall) => wall.Position.X is >= 0 and < Width - 1 &&
+                                     wall.Position.Y is >= 0 and < Height - 1;
         
         bool OverlapsWithPlacedWall(Wall wall) =>
             _walls.Any(placedWall => placedWall.Position == wall.Position);
