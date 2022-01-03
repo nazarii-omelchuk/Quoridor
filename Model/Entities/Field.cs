@@ -31,6 +31,7 @@ public class Field
 
         bool IsOnField(Point point) => point.X is >= 0 and < Width &&
                                        point.Y is >= 0 and < Height;
+
         bool IsPointTaken(Point point) => point == Player1.Position || point == Player2.Position;
     }
 
@@ -45,11 +46,26 @@ public class Field
             return new Error($"Wall {newWall} overlaps with placed one");
         _walls.Add(newWall);
         return new Ok<Error>();
-        
+
         bool IsOnField(Wall wall) => wall.Position.X is >= 0 and < Width - 1 &&
                                      wall.Position.Y is >= 0 and < Height - 1;
-        
+
         bool OverlapsWithPlacedWall(Wall wall) =>
             _walls.Any(placedWall => placedWall.Position == wall.Position);
+    }
+
+    public Result<List<Error>> PlaceWalls(IEnumerable<Wall> walls)
+    {
+        var errorList = new List<Error>();
+        foreach (var wall in walls)
+        {
+            var placeResult = PlaceWall(wall);
+            if (placeResult.IsError)
+                errorList.Add(placeResult.ErrorValue());
+        }
+
+        if (errorList.Any())
+            return errorList;
+        return new Ok<List<Error>>();
     }
 }
