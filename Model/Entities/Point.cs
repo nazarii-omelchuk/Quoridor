@@ -11,4 +11,7 @@ public record Point(int X, int Y)
     {
         return new Point(this.X + xOffset, this.Y + yOffset);
     }
+
+    public static implicit operator Point((int x, int y) value) =>
+        new Point(value.x, value.y);
 }
