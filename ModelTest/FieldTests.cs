@@ -35,10 +35,7 @@ public class FieldTests
         Assert.IsTrue(_field.MovePlayer(playerNumber, position).IsError);
     }
 
-    private static readonly IEnumerable<Point> FieldPoints = 
-        from i in Enumerable.Range(0, Field.Width) 
-        from j in Enumerable.Range(0, Field.Height) 
-        select new Point(i, j);
+    private static readonly IEnumerable<Point> FieldPoints = Field.GetCellsCoordinates();
     
     [Test]
     public void Can_move_player_to_correct_position(
