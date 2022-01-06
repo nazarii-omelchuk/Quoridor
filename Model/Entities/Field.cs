@@ -152,9 +152,67 @@ public class Field
             if (placeResult.IsError)
                 errorList.Add(placeResult.ErrorValue());
         }
-
         if (errorList.Any())
             return errorList;
         return new Ok<List<Error>>();
+    }
+
+    /*
+ Map format:
+ f - from
+ t - to
+ horizontal wall - ■■■
+ vertical wall -  █
+0 │   │   │   │   │   │   │   │   │   │
+   ─── ─── ─── ─── ─── ─── ─── ─── ───
+1 │   │   │   │   │   │   │   │   │   │
+   ─── ─── ─── ─── ─── ─── ─── ─── ───
+2 │   │   │   │   │   │   │   │   │   │
+   ─── ─── ─── ─── ─── ─── ─── ─── ───
+3 │   │   │   │   │   │   │   │   │   │
+  ─── ─── ─── ─── ─── ─── ─── ─── ───
+4 │   │   │   │   │   │   │   │   │   │
+   ─── ─── ─── ─── ─── ─── ─── ─── ───
+5 │   │   │   │   │   │   │   │   │   │
+   ─── ─── ─── ─── ─── ─── ─── ─── ───
+6 │   │   │   │   │   │   │   │   │   │
+   ─── ─── ─── ─── ─── ─── ─── ─── ───
+7 │   │   │   │   │   │   │   │   │   │
+   ─── ─── ─── ─── ─── ─── ─── ─── ───
+8 │   │   │   │   │   │   │   │   │   │
+    0   1   2   3   4   5   6   7   8
+*/
+    public override string ToString()
+    {
+        var result = new StringBuilder();
+        foreach (var y in Enumerable.Range(0, Height))
+        {
+            var upperLine = new StringBuilder($"{y} │");
+            var bottomLine = new StringBuilder("  ");
+            foreach (var x in Enumerable.Range(0, Width - 1))
+            {
+                var cell = CellAt((x, y));
+                var separator1 = cell.AccessibleNeighbours.Contains(cell.NeighbourRight)
+                    ? "│"
+                    : "█";
+                upperLine.Append($"   {separator1}");
+
+                var separator2 = cell.AccessibleNeighbours.Contains(cell.NeighbourDown)
+                    ? "───"
+                    : "■■■";
+                bottomLine.Append($" {separator2}");
+            }
+            upperLine.Append("   │\n");
+            bottomLine.Append(" ─── \n");
+            if (y == Height - 1)
+            {
+                bottomLine = new StringBuilder("   ");
+                bottomLine.Append(string.Join(" ", Enumerable.Range(0, 9).Select(i => $" {i} ")));
+            }
+            result
+                .Append(upperLine)
+                .Append(bottomLine);
+        }
+        return result.ToString();
     }
 }
