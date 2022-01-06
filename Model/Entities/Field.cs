@@ -1,4 +1,5 @@
-﻿using Quoridor.Model.Util;
+﻿using System.Text;
+using Quoridor.Model.Util;
 
 namespace Quoridor.Model.Entities;
 
@@ -11,13 +12,71 @@ public class Field
     public Player Player2 { get; }
 
     public IReadOnlyCollection<Wall> Walls => _walls.AsReadOnly();
-    private List<Wall> _walls = new();
+    private readonly List<Wall> _walls = new();
+    private readonly FieldCell[,] _cells;
 
     public Field(Player player1, Player player2)
     {
         Player1 = player1;
         Player2 = player2;
+        _cells = GenerateCells();
     }
+
+    private FieldCell[,] GenerateCells()
+    {
+        var cells = new FieldCell[Height, Width];
+        foreach (var position in GetCellsCoordinates())
+        {
+            cells[position.Y, position.X] = new FieldCell(position);
+        }
+
+        foreach (var cell in cells)
+        {
+            var cellPosition = cell.Coordinates;
+            if (IsOnField(cellPosition.Up()))
+            {
+                var neighbour =  CellAt(cells, cellPosition.Up());
+                cell.NeighbourUp = neighbour;
+                cell.AddAccessibleNeighbour(neighbour);
+            }
+
+            if (IsOnField(cellPosition.Right()))
+            {
+                var neighbour = CellAt(cells, cellPosition.Right());
+                cell.NeighbourRight = neighbour;
+                cell.AddAccessibleNeighbour(neighbour);
+            }
+
+            if (IsOnField(cellPosition.Down()))
+            {
+                var neighbour = CellAt(cells, cellPosition.Down());
+                cell.NeighbourDown = neighbour;
+                cell.AddAccessibleNeighbour(neighbour);
+            }
+
+            if (IsOnField(cellPosition.Left()))
+            {
+                var neighbour = CellAt(cells, cellPosition.Left());
+                cell.NeighbourLeft = neighbour;
+                cell.AddAccessibleNeighbour(neighbour);
+            }
+        }
+
+        return cells;
+    }
+
+    public static IEnumerable<Point> GetCellsCoordinates() =>
+        from x in Enumerable.Range(0, Height)
+        from y in Enumerable.Range(0, Width)
+        select new Point(x, y);
+
+    //TODO think if i need check for coordinates correctness
+    public FieldCell CellAt(Point coordinates) =>
+        CellAt(_cells, coordinates);
+
+    // TODO think about making separate class for field grid
+    private static FieldCell CellAt(FieldCell[,] cells, Point coordinates) =>
+        cells[coordinates.Y, coordinates.X];
 
     public Result<Error> MovePlayer(PlayerNumber playerNumber, Point newPosition)
     {
@@ -29,29 +88,59 @@ public class Field
         player.Position = newPosition;
         return new Ok<Error>();
 
-        bool IsOnField(Point point) => point.X is >= 0 and < Width &&
-                                       point.Y is >= 0 and < Height;
-
         bool IsPointTaken(Point point) => point == Player1.Position || point == Player2.Position;
     }
+
+    private bool IsOnField(Point point) => point.X is >= 0 and < Width &&
+                                           point.Y is >= 0 and < Height;
 
     public Player GetPlayer(PlayerNumber number) =>
         number is PlayerNumber.First ? Player1 : Player2;
 
     public Result<Error> PlaceWall(Wall newWall)
     {
-        if (!IsOnField(newWall))
+        if (!IsWalidPosition(newWall))
             return new Error($"Wall {newWall} is invalid wall position");
         if (OverlapsWithPlacedWall(newWall))
             return new Error($"Wall {newWall} overlaps with placed one");
         _walls.Add(newWall);
+        BlockWays(newWall);
         return new Ok<Error>();
 
-        bool IsOnField(Wall wall) => wall.Position.X is >= 0 and < Width - 1 &&
-                                     wall.Position.Y is >= 0 and < Height - 1;
+        bool IsWalidPosition(Wall wall) => wall.Position.X is >= 0 and < Width - 1 &&
+                                           wall.Position.Y is >= 0 and < Height - 1;
 
         bool OverlapsWithPlacedWall(Wall wall) =>
             _walls.Any(placedWall => placedWall.Position == wall.Position);
+    }
+
+    /// <summary>
+    /// Blocks way between cells where new all is placed
+    /// </summary>
+    private void BlockWays(Wall newWall)
+    {
+        var (newWallOrientation, wallPosition) = newWall;
+        var cellAboveLeft = CellAt(wallPosition);
+        var cellAboveRight = CellAt(wallPosition.Right());
+        var cellBelowLeft = CellAt(wallPosition.Down());
+        var cellBelowRight = CellAt(wallPosition.Down().Right());
+        if (newWallOrientation is Orientation.Horizontal)
+        {
+
+            BlockWayBetween(cellAboveLeft, cellBelowLeft);
+            BlockWayBetween(cellAboveRight, cellBelowRight);
+        }
+        else
+        {
+            BlockWayBetween(cellAboveLeft, cellAboveRight);
+            BlockWayBetween(cellBelowLeft, cellBelowRight);
+        }
+    }
+
+    private void BlockWayBetween(FieldCell cell1, FieldCell cell2)
+    {
+        cell1.RemoveFromAccessibleNeighbours(cell2);
+        cell2.RemoveFromAccessibleNeighbours(cell1);
     }
 
     public Result<List<Error>> PlaceWalls(IEnumerable<Wall> walls)
