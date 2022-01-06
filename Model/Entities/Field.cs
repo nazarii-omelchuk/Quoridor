@@ -189,13 +189,14 @@ public class Field
         {
             var upperLine = new StringBuilder($"{y} │");
             var bottomLine = new StringBuilder("  ");
-            foreach (var x in Enumerable.Range(0, Width - 1))
+            foreach (var x in Enumerable.Range(0, Width))
             {
                 var cell = CellAt((x, y));
                 var separator1 = cell.AccessibleNeighbours.Contains(cell.NeighbourRight)
                     ? "│"
                     : "█";
-                upperLine.Append($"   {separator1}");
+                if (x != Width - 1)
+                    upperLine.Append($"   {separator1}");
 
                 var separator2 = cell.AccessibleNeighbours.Contains(cell.NeighbourDown)
                     ? "───"
@@ -203,7 +204,7 @@ public class Field
                 bottomLine.Append($" {separator2}");
             }
             upperLine.Append("   │\n");
-            bottomLine.Append(" ─── \n");
+            bottomLine.Append("\n");
             if (y == Height - 1)
             {
                 bottomLine = new StringBuilder("   ");
