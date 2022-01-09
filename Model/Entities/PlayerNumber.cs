@@ -6,9 +6,9 @@ public enum PlayerNumber
     Second
 }
 
-public static class Extensions
+public static class PlayerNumberExtensions
 {
-    public static PlayerNumber Opponent(PlayerNumber self)
+    public static PlayerNumber Opposite(this PlayerNumber self)
     {
         return self == PlayerNumber.Second ? PlayerNumber.First : PlayerNumber.Second;
     }
