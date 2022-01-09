@@ -2,6 +2,7 @@
 
 public class FieldCell
 {
+    //TODO maybe change to option
     public FieldCell? NeighbourUp { get; set; }
     public FieldCell? NeighbourRight { get; set; }
     public FieldCell? NeighbourDown { get; set; }
@@ -24,5 +25,26 @@ public class FieldCell
     public bool RemoveFromAccessibleNeighbours(FieldCell neighbour)
     {
         return _accessibleNeighbours.Remove(neighbour);
+    }
+
+    public bool HasAccessibleNeighbourAt(Direction direction) =>
+        HasNeighbourAt(direction) &&
+        AccessibleNeighbours.Contains(NeighbourAt(direction));
+
+    public bool HasNeighbourAt(Direction direction)
+    {
+        FieldCell? neighbour = NeighbourAt(direction);
+        return neighbour is null;
+    }
+
+    public FieldCell? NeighbourAt(Direction direction)
+    {
+        return direction switch
+        {
+            Direction.Up => NeighbourUp,
+            Direction.Right => NeighbourRight,
+            Direction.Down => NeighbourDown,
+            Direction.Left => NeighbourLeft
+        };
     }
 }
