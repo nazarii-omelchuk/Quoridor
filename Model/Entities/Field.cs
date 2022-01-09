@@ -169,7 +169,7 @@ public class Field
         {
             var placeResult = PlaceWall(wall);
             if (placeResult.IsError)
-                errorList.Add(placeResult.ErrorValue());
+                errorList.Add(placeResult.GetErrorValue());
         }
         if (errorList.Any())
             return errorList;

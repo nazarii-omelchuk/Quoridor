@@ -5,7 +5,7 @@ public abstract class Result<E>
 {
     public bool IsOk { get; protected set; }
     public bool IsError => !IsOk;
-    public abstract E ErrorValue();
+    public abstract E GetErrorValue();
     public static implicit operator Result<E>(E value) =>
         new Err<E>(value);
 }
@@ -17,7 +17,7 @@ public sealed class Ok<E> : Result<E>
         IsOk = true;
     }
 
-    public override E ErrorValue()
+    public override E GetErrorValue()
     {
         throw new InvalidOperationException("Can't get value from OK result");
     }
@@ -32,7 +32,7 @@ public sealed class Err<E> : Result<E>
         _value = value;
     }
 
-    public override E ErrorValue()
+    public override E GetErrorValue()
     {
         return _value;
     }
