@@ -235,4 +235,38 @@ public class Field
         }
         return result.ToString();
     }
+
+    public void RemoveWall(Wall removedWall)
+    {
+        if (!_walls.Contains(removedWall))
+            return;
+        _walls.Remove(removedWall);
+        RestoreWays(removedWall);
+    }
+
+    private void RestoreWays(Wall removedWall)
+    {
+        var (newWallOrientation, wallPosition) = removedWall;
+        var cellAboveLeft = CellAt(wallPosition);
+        var cellAboveRight = CellAt(wallPosition.Right());
+        var cellBelowLeft = CellAt(wallPosition.Down());
+        var cellBelowRight = CellAt(wallPosition.Down().Right());
+        if (newWallOrientation is Orientation.Horizontal)
+        {
+
+            UnBlockWayBetween(cellAboveLeft, cellBelowLeft);
+            UnBlockWayBetween(cellAboveRight, cellBelowRight);
+        }
+        else
+        {
+            UnBlockWayBetween(cellAboveLeft, cellAboveRight);
+            UnBlockWayBetween(cellBelowLeft, cellBelowRight);
+        }
+    }
+
+    private void UnBlockWayBetween(FieldCell cell1, FieldCell cell2)
+    {
+        cell1.AddAccessibleNeighbour(cell2);
+        cell2.AddAccessibleNeighbour(cell1);
+    }
 }
