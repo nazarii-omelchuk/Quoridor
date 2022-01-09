@@ -23,6 +23,22 @@ public class DijkstraPathfinder : IPathFinder
         _distancesFromStart[cell.Coordinates.Y, cell.Coordinates.X] = distance;
     }
 
+    public bool PathToAnyExists(Point from, List<Point> destinations)
+    {
+        var startCell = _field.CellAt(from);
+        var unvisitedCells = new Queue<FieldCell>();
+        unvisitedCells.Enqueue(startCell);
+        while (unvisitedCells.Any())
+        {
+            var cell = unvisitedCells.Dequeue();
+            if (destinations.Contains(cell.Coordinates))
+                return true;
+            foreach (var neighbour in cell.AccessibleNeighbours)
+                unvisitedCells.Enqueue(neighbour);
+        }
+        return false;
+    }
+
     public Option<int> FindShortestPathLenght(Point from, Point to)
     {
         ResetDistances();
