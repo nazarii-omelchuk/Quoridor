@@ -1,3 +1,11 @@
 ﻿namespace Quoridor.Model.Entities;
 
-public record Error(string Message);
+public class Error
+{
+    public string Message { get; }
+
+    public Error(string message)
+    {
+        Message = message;
+    }
+};
