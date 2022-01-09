@@ -3,7 +3,7 @@
 public class Player
 {
     public readonly PlayerNumber Number;
-    public int WallAmount { get; }
+    public int WallAmount { get; private set; }
     public Point Position { get; set; }
 
     public const int StartWallAmount = 10;
@@ -29,5 +29,13 @@ public class Player
         Number = number;
         WallAmount = wallAmount;
         Position = position;
+    }
+
+    public bool HasWalls() =>
+        WallAmount > 0;
+
+    public void DecreaseWallAmount()
+    {
+        WallAmount--;
     }
 }
