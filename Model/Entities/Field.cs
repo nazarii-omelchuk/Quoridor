@@ -101,7 +101,7 @@ public class Field
     {
         if (!IsWalidPosition(newWall))
             return new Error($"Wall {newWall} is invalid wall position");
-        if (OverlapsWithPlacedWall(newWall))
+        if (OverlapsWithPlacedWalls(newWall))
             return new Error($"Wall {newWall} overlaps with placed one");
         _walls.Add(newWall);
         BlockWays(newWall);
@@ -110,8 +110,27 @@ public class Field
         bool IsWalidPosition(Wall wall) => wall.Position.X is >= 0 and < Width - 1 &&
                                            wall.Position.Y is >= 0 and < Height - 1;
 
-        bool OverlapsWithPlacedWall(Wall wall) =>
-            _walls.Any(placedWall => placedWall.Position == wall.Position);
+        bool OverlapsWithPlacedWalls(Wall wall) =>
+            _walls.Any(placedWall => Overlaps(placedWall, wall));
+
+        bool Overlaps(Wall wall1, Wall wall2)
+        {
+            if (wall1.Orientation != wall2.Orientation)
+            {
+                return wall1.Position == wall2.Position;
+            }
+
+            if (wall1.Orientation is Orientation.Horizontal)
+            {
+                return wall1.Position == wall2.Position.Right() ||
+                       wall1.Position == wall2.Position.Left();
+            }
+            else
+            {
+                return wall1.Position == wall2.Position.Up() ||
+                       wall1.Position == wall2.Position.Down();
+            }
+        }
     }
 
     /// <summary>
