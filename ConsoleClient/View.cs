@@ -55,9 +55,10 @@ public class View
     {
         //TODO add current player display
         Console.Clear();
-        Console.WriteLine(FieldToString(_field));
-        Console.WriteLine($"Player 1 wall amount: {_field.Player1.WallAmount} " +
+        Console.Write(FieldToString(_field));
+        Console.WriteLine($"Player 1 wall amount: {_field.Player1.WallAmount}; " +
                           $"Player 2 wall amount: {_field.Player2.WallAmount}");
+        Console.WriteLine($"Current player is {_model.CurrentPlayer}");
         Console.WriteLine(AvailableCommands);
         if (information != "")
             Console.WriteLine(information);
