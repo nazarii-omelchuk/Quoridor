@@ -74,11 +74,7 @@ public class QuoridorModel
 
         PlayerDidSomethingEvent.Invoke(new MovePlayer(playerNumber, newPosition), Field);
         if (IsOnWinPosition(Field.GetPlayer(playerNumber)))
-        {
-            PlayerWonEvent.Invoke(playerNumber);
-            GameEndedEvent.Invoke();
-            _gameEnded = true;
-        }
+            HandlePlayerWin(winner: playerNumber);
 
         return Option<Error>.None;
         
@@ -109,11 +105,7 @@ public class QuoridorModel
 
         PlayerDidSomethingEvent.Invoke(new JumpPlayer(playerNumber, newPosition), Field);
         if (IsOnWinPosition(Field.GetPlayer(playerNumber)))
-        {
-            PlayerWonEvent.Invoke(playerNumber);
-            GameEndedEvent.Invoke();
-            _gameEnded = true;
-        }
+            HandlePlayerWin(winner:playerNumber);
         
         return Option<Error>.None;
         
@@ -208,5 +200,11 @@ public class QuoridorModel
             ? Player1WinPositions
             : Player2WinPositions;
         return playerWinPositions.Contains(player.Position);
+    }
+
+    private void HandlePlayerWin(PlayerNumber winner)
+    {
+        PlayerWonEvent.Invoke(winner);
+        EndGame();
     }
 }
