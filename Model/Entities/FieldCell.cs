@@ -34,7 +34,7 @@ public class FieldCell
     public bool HasNeighbourAt(Direction direction)
     {
         FieldCell? neighbour = NeighbourAt(direction);
-        return neighbour is null;
+        return neighbour is not null;
     }
 
     public FieldCell? NeighbourAt(Direction direction)
