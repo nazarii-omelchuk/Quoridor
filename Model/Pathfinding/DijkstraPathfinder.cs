@@ -28,13 +28,18 @@ public class DijkstraPathfinder : IPathFinder
         var startCell = _field.CellAt(from);
         var unvisitedCells = new Queue<FieldCell>();
         unvisitedCells.Enqueue(startCell);
+        var visitedCells = new List<FieldCell>();
         while (unvisitedCells.Any())
         {
             var cell = unvisitedCells.Dequeue();
+            visitedCells.Add(cell);
             if (destinations.Contains(cell.Coordinates))
                 return true;
             foreach (var neighbour in cell.AccessibleNeighbours)
-                unvisitedCells.Enqueue(neighbour);
+            {
+                if (!visitedCells.Contains(neighbour))
+                    unvisitedCells.Enqueue(neighbour);
+            }
         }
         return false;
     }
