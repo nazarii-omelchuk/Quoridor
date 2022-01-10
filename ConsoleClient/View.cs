@@ -78,10 +78,21 @@ public class View
         Redraw(information: message);
     }
 
-    //TODo
-    private string WallToString(Wall wall)
+    //TODO
+    private static readonly Dictionary<int, string> wallXToLetter = new()
     {
-        return wall.ToString();
+        {0, "S"}, {1, "T"}, {2, "U"}, {3, "V"}, {4, "W"}, {5, "X"}, {6, "Y"}, {7, "Z"}
+    };
+
+    static string WallToString(Wall wall)
+    {
+        string x = wallXToLetter[wall.Position.X];
+        // for user numbers start from 1, not 0
+        string y = (wall.Position.Y + 1).ToString();
+        string orientation = wall.Orientation is Orientation.Horizontal
+            ? "H"
+            : "V";
+        return $"{x}{y}{orientation}";
     }
 
     private void DisplayPlayerWon(PlayerNumber winner)
