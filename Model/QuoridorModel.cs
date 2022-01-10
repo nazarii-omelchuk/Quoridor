@@ -45,6 +45,8 @@ public class QuoridorModel
 
     public void StartNewGame()
     {
+        if (_gameIsGoing)
+            EndGame();
         Player1 = new Player(PlayerNumber.First);
         Player2 = new Player(PlayerNumber.Second);
         Field = new Field(Player1, Player2);
@@ -56,6 +58,7 @@ public class QuoridorModel
 
     public void EndGame()
     {
+        if (!_gameIsGoing) return;
         _gameIsGoing = false;
         GameEndedEvent.Invoke();
     }
