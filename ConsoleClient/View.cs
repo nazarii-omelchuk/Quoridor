@@ -24,14 +24,9 @@ public class View
         model.PlayerWonEvent += DisplayPlayerWon;
     }
 
-
-    private const string GreetingMessage =
-        "Welcome to Quoridor Game!\n" +
-        "Enter 'start' To start new game";
     public void Start()
     {
         _takeInput = true;
-        Console.WriteLine(GreetingMessage);
         string? input;
         while (_takeInput && (input = Console.ReadLine())  is not null)
         {
