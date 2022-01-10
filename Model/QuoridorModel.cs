@@ -15,7 +15,7 @@ public class NotThisPlayerTurn : Error
     public NotThisPlayerTurn(PlayerNumber playerNumber) : base($"It is not {playerNumber} turn") { }
 }
 
-public class Quoridor
+public class QuoridorModel
 {
     public Player Player1 { get; private set; }
     public Player Player2 { get; private set; }
@@ -39,7 +39,7 @@ public class Quoridor
         (0, 8), (1, 8), (2, 8), (3, 8), (4, 8), (5, 8), (6, 8), (7, 8), (8, 8)
     };
     
-    public Quoridor()
+    public QuoridorModel()
     {
         StartNewGame();
     }
