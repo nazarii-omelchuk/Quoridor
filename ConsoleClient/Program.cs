@@ -10,7 +10,7 @@ const string greetingMessage =
      "Welcome to Quoridor Game!\n" +
      "Enter 'bot' if you want to play against bot\n" +
      "Enter 'player' if you want to play against player\n";
-Console.WriteLine(greetingMessage);
+Console.Write(greetingMessage);
 string? userInput;
 while ((userInput = Console.ReadLine()) is not "bot" or "player")
 {
