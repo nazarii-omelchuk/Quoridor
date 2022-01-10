@@ -1,5 +1,6 @@
 ﻿using Quoridor.Model;
 using Quoridor.Model.Entities;
+using Quoridor.Model.Util;
 
 namespace ConsoleClient;
 
@@ -30,7 +31,11 @@ public class View
         Console.WriteLine(GreetingMessage);
         string? input;
         while ((input = Console.ReadLine()) is not null or "exit")
-            _controller.HandleUserInput(input);
+        {
+            Option<Error> commandResult = _controller.HandleUserInput(input);
+            if (commandResult.HasValue)
+                Redraw(information:commandResult.Get().Message);
+        }
     }
 
     private const string AvailableCommands =
@@ -48,6 +53,7 @@ public class View
 
     private void Redraw(string information="")
     {
+        //TODO add current player display
         Console.Clear();
         Console.WriteLine(FieldToString(_field));
         Console.WriteLine($"Player 1 wall amount: {_field.Player1.WallAmount} " +
