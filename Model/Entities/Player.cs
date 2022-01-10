@@ -31,7 +31,7 @@ public class Player
         Position = position;
     }
 
-    public bool HasWalls() =>
+    public bool HasWalls =>
         WallAmount > 0;
 
     public void DecreaseWallAmount()

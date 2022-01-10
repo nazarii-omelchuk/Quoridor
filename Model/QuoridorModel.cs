@@ -174,7 +174,7 @@ public class QuoridorModel
         if (placingPlayerNumber != CurrentPlayer)
             return new NotThisPlayerTurn(placingPlayerNumber);
         var player = Field.GetPlayer(placingPlayerNumber);
-        if (!player.HasWalls())
+        if (!player.HasWalls)
             return new Error("Player has no walls to place");
         Result<Error> placementResult = Field.PlaceWall(newWall);
         if (placementResult.IsError)
