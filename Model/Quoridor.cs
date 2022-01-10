@@ -24,10 +24,10 @@ public class Quoridor
     private PlayerNumber _currentPlayer;
     private bool _gameEnded;
 
-    public Action GameStarted;
-    public Action GameEnded;
-    public Action<PlayerNumber> PlayerWon;
-    public Action<Field> MoveWasMade;
+    public Action GameStartedEvent;
+    public Action GameEndedEvent;
+    public Action<PlayerNumber> PlayerWonEvent;
+    public Action<Field> MoveWasMadeEvent;
 
     private static readonly List<Point> Player1WinPositions = new()
     {
@@ -52,13 +52,13 @@ public class Quoridor
         _pathFinder = new DijkstraPathfinder(Field);
         _currentPlayer = PlayerNumber.First;
         _gameEnded = false;
-        GameStarted.Invoke();
+        GameStartedEvent.Invoke();
     }
 
     public void EndGame()
     {
         _gameEnded = true;
-        GameEnded.Invoke();
+        GameEndedEvent.Invoke();
     }
 
     public Option<Error> MovePlayer(PlayerNumber playerNumber, Point newPosition)
