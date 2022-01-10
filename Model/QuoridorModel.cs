@@ -75,6 +75,7 @@ public class QuoridorModel
         if (moveResult.IsError)
             return moveResult.GetErrorValue();
 
+        CurrentPlayer = CurrentPlayer.Opposite();
         PlayerDidSomethingEvent.Invoke(new MovePlayer(playerNumber, newPosition), Field);
         if (IsOnWinPosition(Field.GetPlayer(playerNumber)))
             HandlePlayerWin(winner: playerNumber);
@@ -106,6 +107,7 @@ public class QuoridorModel
         if (jumpResult.IsError)
             return jumpResult.GetErrorValue();
 
+        CurrentPlayer = CurrentPlayer.Opposite();
         PlayerDidSomethingEvent.Invoke(new JumpPlayer(playerNumber, newPosition), Field);
         if (IsOnWinPosition(Field.GetPlayer(playerNumber)))
             HandlePlayerWin(winner:playerNumber);
@@ -183,6 +185,8 @@ public class QuoridorModel
             Field.RemoveWall(newWall);
             return new Error("New wall blocks way for one of player");
         }
+
+        CurrentPlayer = CurrentPlayer.Opposite();
         player.DecreaseWallAmount();
         PlayerDidSomethingEvent.Invoke(new PlaceWall(placingPlayerNumber, newWall), Field);
         return Option<Error>.None;
