@@ -17,7 +17,11 @@ while ((userInput = Console.ReadLine()) is not ("player" or "bot"))
      if (userInput is null) break;
      Console.WriteLine("Enter 'bot' or 'player'");
 }
+
 if (userInput is "player")
+{
+     model.StartNewGame();
      view.Start();
+}
 else if (userInput is "bot")
      throw new NotImplementedException();
