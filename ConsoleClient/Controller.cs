@@ -42,18 +42,86 @@ public class Controller
         return maybeError;
     }
 
-    private Option<Error> HandleMoveCommand(string input)
+    private Option<Error> HandleMoveCommand(string command)
     {
-        throw new NotImplementedException();
+        command = command.Substring("move".Length)
+            .TrimStart();
+        Option<Point> newPosition = StringCellToPoint(command);
+        if (newPosition.IsEmpty)
+            return new Error("Incorrect point format");
+        return _model.MovePlayer(_model.CurrentPlayer, newPosition.Get());
     }
 
-    private Option<Error> HandleJumpCommand(string input)
+    private Option<Error> HandleJumpCommand(string command)
     {
-        throw new NotImplementedException();
+        command = command.Substring("jump".Length)
+            .TrimStart();
+        Option<Point> newPosition = StringCellToPoint(command);
+        if (newPosition.IsEmpty)
+            return new Error("Incorrect point format");
+        return _model.JumpPlayer(_model.CurrentPlayer, newPosition.Get());
     }
 
-    private Option<Error> HandleWallCommand(string input)
+    private Option<Error> HandleWallCommand(string command)
     {
-        throw new NotImplementedException();
+        command = command.Substring("wall".Length)
+            .TrimStart();
+        Option<Wall> wall = StringWallToWall(command);
+        if (wall.IsEmpty)
+            return new Error("Incorrect wall format");
+        return _model.PlaceWall(_model.CurrentPlayer, wall.Get());
+    }
+
+    private const int CellCoordinatesLenght = 2;
+    private static readonly Dictionary<string, int> CellXLetterToNumber = new()
+    {
+        {"A", 0}, {"B", 1}, {"C", 2}, {"D", 3}, {"E", 4}, {"F", 5}, {"G", 6}, {"H", 7}, {"I", 8}
+
+    };
+    private Option<Point> StringCellToPoint(string stringCell)
+    {
+        if (stringCell.Length is not CellCoordinatesLenght)
+            return Option<Point>.None;
+        var stringX = stringCell[0].ToString();
+        var stringY = stringCell[1].ToString();
+        int x;
+        if (!CellXLetterToNumber.TryGetValue(stringX, out x))
+            return Option<Point>.None;
+        int y;
+        if (!int.TryParse(stringY, out y))
+            return Option<Point>.None;
+        //conversion to indexation from 0
+        y--;
+        return new Point(x, y);
+    }
+
+
+    private const int WallCoordinatesLenght = 3;
+    private static readonly Dictionary<string, int> WallStringXToNumber = new()
+    {
+        {"S", 0}, {"T", 1}, {"U", 2}, {"V", 3}, {"W", 4}, {"X", 5}, {"Y", 6}, {"Z", 7}
+    };
+    private static Option<Wall> StringWallToWall(string stringWall)
+    {
+        if (stringWall.Length is not WallCoordinatesLenght)
+            return Option<Wall>.None;
+        string stringX = stringWall[0].ToString();
+        string stringY = stringWall[1].ToString();
+        string stringOrientation = stringWall[2].ToString();
+        int x, y;
+        Orientation wallOrientation;
+        if (!WallStringXToNumber.TryGetValue(stringX, out x))
+            return Option<Wall>.None;
+        if (!int.TryParse(stringY, out y))
+            return Option<Wall>.None;
+        //conversion to indexation from 0
+        y--;
+        if (stringOrientation is "H")
+            wallOrientation = Orientation.Horizontal;
+        else if (stringOrientation is "V")
+            wallOrientation = Orientation.Vertical;
+        else
+            return Option<Wall>.None;
+        return new Wall(wallOrientation, (x, y));
     }
 }
