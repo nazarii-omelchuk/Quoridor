@@ -21,7 +21,7 @@ public class QuoridorModel
     public Player Player2 { get; private set; }
     public Field Field { get; private set; }
     private IPathFinder _pathFinder;
-    private PlayerNumber _currentPlayer;
+    public PlayerNumber CurrentPlayer { get; private set; }
     private bool _gameIsGoing = false;
 
     public Action<Field> GameStartedEvent;
@@ -49,7 +49,7 @@ public class QuoridorModel
         Player2 = new Player(PlayerNumber.Second);
         Field = new Field(Player1, Player2);
         _pathFinder = new DijkstraPathfinder(Field);
-        _currentPlayer = PlayerNumber.First;
+        CurrentPlayer = PlayerNumber.First;
         _gameIsGoing = true;
         GameStartedEvent.Invoke(Field);
     }
@@ -64,7 +64,7 @@ public class QuoridorModel
     {
         if (!_gameIsGoing)
             return new GameIsNotGoingError();
-        if (playerNumber != _currentPlayer)
+        if (playerNumber != CurrentPlayer)
             return new NotThisPlayerTurn(playerNumber);
         if (!IsValidMove(newPosition))
             return new Error($"Can't move player to ${newPosition}");
@@ -95,7 +95,7 @@ public class QuoridorModel
     {
         if (!_gameIsGoing)
             return new GameIsNotGoingError();
-        if (playerNumber != _currentPlayer)
+        if (playerNumber != CurrentPlayer)
             return new NotThisPlayerTurn(playerNumber);
         if (!IsValidJump(newPosition))
             return new Error($"Can't move player to ${newPosition}");
@@ -166,7 +166,7 @@ public class QuoridorModel
     {
         if (!_gameIsGoing)
             return new GameIsNotGoingError();
-        if (placingPlayerNumber != _currentPlayer)
+        if (placingPlayerNumber != CurrentPlayer)
             return new NotThisPlayerTurn(placingPlayerNumber);
         var player = Field.GetPlayer(placingPlayerNumber);
         if (!player.HasWalls())
