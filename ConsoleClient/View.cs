@@ -83,14 +83,14 @@ public class View
         Redraw(information: message);
     }
 
-    private static readonly Dictionary<int, string> cellXToLetter = new()
+    private static readonly Dictionary<int, string> CellXToLetter = new()
     {
         {0, "A"}, {1, "B"}, {2, "C"}, {3, "D"}, {4, "E"}, {5, "F"}, {6, "G"}, {7, "H"}, {8, "I"}
     };
 
     private static string CellPositionToString(Point cellPosition)
     {
-        string x = cellXToLetter[cellPosition.X];
+        string x = CellXToLetter[cellPosition.X];
         // for user numbers start from 1, not 0
         string y = (cellPosition.Y + 1).ToString();
         return $"{x}{y}";
