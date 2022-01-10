@@ -1,9 +1,8 @@
-﻿using ConsoleClient;
+﻿using AI;
+using ConsoleClient;
 using Quoridor.Model;
+using Quoridor.Model.Entities;
 
-var model = new QuoridorModel();
-var controller = new Controller(model);
-var view = controller.View;
 Console.Clear();
 
 const string greetingMessage =
@@ -17,11 +16,29 @@ while ((userInput = Console.ReadLine()) is not ("player" or "bot"))
      if (userInput is null) break;
      Console.WriteLine("Enter 'bot' or 'player'");
 }
+var model = new QuoridorModel();
 
 if (userInput is "player")
 {
+     var controller = new Controller(model, isInSinglePlayerMode:false);
+     var view = controller.View;
      model.StartNewGame();
      view.Start();
 }
 else if (userInput is "bot")
-     throw new NotImplementedException();
+{
+     Console.WriteLine("Enter 'first' or 'second' depending who you want to play");
+     string? input;
+     while ((input = Console.ReadLine()) is not ("first" or "second"))
+     {
+          if (input is null) return;
+          Console.WriteLine("Enter 'first' or 'second'");
+     }
+
+     PlayerNumber playerNumber = input is "first" ? PlayerNumber.First : PlayerNumber.Second;
+     var controller = new Controller(model, isInSinglePlayerMode:true, playerNumber);
+     var view = controller.View;
+     DumbAi aI = new DumbAi(playerNumber.Opposite(), model);
+     model.StartNewGame();
+     view.Start();
+}

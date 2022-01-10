@@ -16,11 +16,20 @@ public class Controller
 {
     private QuoridorModel _model;
     public View View { get; }
+    private bool _isInSinglePlayerMode;
+    private PlayerNumber? _playerNumber;
 
-    public Controller(QuoridorModel model)
+    public Controller(QuoridorModel model, bool isInSinglePlayerMode, PlayerNumber? playerNumber=null)
     {
         _model = model;
         View = new View(_model, this);
+        if (isInSinglePlayerMode && playerNumber is null)
+        {
+            throw new ArgumentException("Must provide player number if controller works in sing player mode");
+        }
+
+        _isInSinglePlayerMode = isInSinglePlayerMode;
+        _playerNumber = playerNumber;
     }
 
     public Option<Error> HandleUserInput(string input)
@@ -57,7 +66,7 @@ public class Controller
         Option<Point> newPosition = StringCellToPoint(command);
         if (newPosition.IsEmpty)
             return new Error("Incorrect point format");
-        return _model.MovePlayer(_model.CurrentPlayer, newPosition.Get());
+        return _model.MovePlayer(GetPlayerNumber(), newPosition.Get());
     }
 
     private Option<Error> HandleJumpCommand(string command)
@@ -67,7 +76,7 @@ public class Controller
         Option<Point> newPosition = StringCellToPoint(command);
         if (newPosition.IsEmpty)
             return new Error("Incorrect point format");
-        return _model.JumpPlayer(_model.CurrentPlayer, newPosition.Get());
+        return _model.JumpPlayer(GetPlayerNumber(), newPosition.Get());
     }
 
     private Option<Error> HandleWallCommand(string command)
@@ -78,7 +87,7 @@ public class Controller
         Option<Wall> wall = StringWallToWall(command);
         if (wall.IsEmpty)
             return new Error("Incorrect wall format");
-        return _model.PlaceWall(_model.CurrentPlayer, wall.Get());
+        return _model.PlaceWall(GetPlayerNumber(), wall.Get());
     }
 
     private const int CellCoordinatesLenght = 2;
@@ -132,5 +141,12 @@ public class Controller
         else
             return Option<Wall>.None;
         return new Wall(wallOrientation, (x, y));
+    }
+
+    private PlayerNumber GetPlayerNumber()
+    {
+        return _isInSinglePlayerMode
+            ? (PlayerNumber) _playerNumber
+            : _model.CurrentPlayer;
     }
 }
