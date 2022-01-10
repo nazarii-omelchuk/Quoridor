@@ -131,9 +131,9 @@ public class View
     {
         var message = action switch
         {
-            MovePlayer move => $"{move.ActorNumber} moved to {CellPositionToString(move.NewPosition)}",
-            JumpPlayer jump => $"{jump.ActorNumber} jumped to {CellPositionToString(jump.NewPosition)}",
-            PlaceWall placeWall => $"{placeWall.ActorNumber} placed wall {WallToString(placeWall.NewWall)}"
+            MovePlayer move => $"{move.ActorNumber} player moved to {CellPositionToString(move.NewPosition)}",
+            JumpPlayer jump => $"{jump.ActorNumber} player jumped to {CellPositionToString(jump.NewPosition)}",
+            PlaceWall placeWall => $"{placeWall.ActorNumber} player placed wall {WallToString(placeWall.NewWall)}"
         };
         Redraw(information: message);
     }
