@@ -24,7 +24,7 @@ public class QuoridorModel
     private PlayerNumber _currentPlayer;
     private bool _gameEnded;
 
-    public Action GameStartedEvent;
+    public Action<Field> GameStartedEvent;
     public Action GameEndedEvent;
     public Action<PlayerNumber> PlayerWonEvent;
     public Action<PlayerAction, Field> PlayerDidSomethingEvent;
@@ -52,7 +52,7 @@ public class QuoridorModel
         _pathFinder = new DijkstraPathfinder(Field);
         _currentPlayer = PlayerNumber.First;
         _gameEnded = false;
-        GameStartedEvent.Invoke();
+        GameStartedEvent.Invoke(Field);
     }
 
     public void EndGame()
