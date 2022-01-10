@@ -112,8 +112,8 @@ public class View
         return $"{x}{y}{orientation}";
     }
 
-    private void DisplayPlayerWon(PlayerNumber winner)
+    private void DisplayPlayerWon(PlayerNumber winnerNumber)
     {
-        Console.WriteLine($"Player {winner} won");
+        Console.WriteLine($"{winnerNumber} player won");
     }
 }
