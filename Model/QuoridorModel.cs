@@ -5,9 +5,9 @@ using Quoridor.Model.Util;
 namespace Quoridor.Model;
 
 
-public class GameEndedError : Error
+public class GameIsNotGoingError : Error
 {
-    public GameEndedError() : base("Game already ended") { }
+    public GameIsNotGoingError() : base("Game is not going now") { }
 }
 
 public class NotThisPlayerTurn : Error
@@ -22,7 +22,7 @@ public class QuoridorModel
     public Field Field { get; private set; }
     private IPathFinder _pathFinder;
     private PlayerNumber _currentPlayer;
-    private bool _gameEnded;
+    private bool _gameIsGoing = false;
 
     public Action<Field> GameStartedEvent;
     public Action GameEndedEvent;
@@ -41,7 +41,6 @@ public class QuoridorModel
     
     public QuoridorModel()
     {
-        StartNewGame();
     }
 
     public void StartNewGame()
@@ -51,20 +50,20 @@ public class QuoridorModel
         Field = new Field(Player1, Player2);
         _pathFinder = new DijkstraPathfinder(Field);
         _currentPlayer = PlayerNumber.First;
-        _gameEnded = false;
+        _gameIsGoing = true;
         GameStartedEvent.Invoke(Field);
     }
 
     public void EndGame()
     {
-        _gameEnded = true;
+        _gameIsGoing = false;
         GameEndedEvent.Invoke();
     }
 
     public Option<Error> MovePlayer(PlayerNumber playerNumber, Point newPosition)
     {
-        if (_gameEnded)
-            return new GameEndedError();
+        if (!_gameIsGoing)
+            return new GameIsNotGoingError();
         if (playerNumber != _currentPlayer)
             return new NotThisPlayerTurn(playerNumber);
         if (!IsValidMove(newPosition))
@@ -98,8 +97,8 @@ public class QuoridorModel
     
     public Option<Error> JumpPlayer(PlayerNumber playerNumber, Point newPosition)
     {
-        if (_gameEnded)
-            return new GameEndedError();
+        if (!_gameIsGoing)
+            return new GameIsNotGoingError();
         if (playerNumber != _currentPlayer)
             return new NotThisPlayerTurn(playerNumber);
         if (!IsValidJump(newPosition))
@@ -173,8 +172,8 @@ public class QuoridorModel
 
     public Option<Error> PlaceWall(PlayerNumber placingPlayerNumber, Wall newWall)
     {
-        if (_gameEnded)
-            return new GameEndedError();
+        if (!_gameIsGoing)
+            return new GameIsNotGoingError();
         if (placingPlayerNumber != _currentPlayer)
             return new NotThisPlayerTurn(placingPlayerNumber);
         var player = Field.GetPlayer(placingPlayerNumber);
