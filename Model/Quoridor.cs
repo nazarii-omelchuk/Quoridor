@@ -72,6 +72,14 @@ public class Quoridor
         var moveResult = Field.MovePlayer(playerNumber, newPosition);
         if (moveResult.IsError)
             return moveResult.GetErrorValue();
+
+        if (IsOnWinPosition(Field.GetPlayer(playerNumber)))
+        {
+            PlayerWonEvent.Invoke(playerNumber);
+            GameEndedEvent.Invoke();
+            _gameEnded = true;
+        }
+
         return Option<Error>.None;
         
         bool IsValidMove(Point move) =>
@@ -98,6 +106,13 @@ public class Quoridor
         var jumpResult = Field.MovePlayer(playerNumber, newPosition);
         if (jumpResult.IsError)
             return jumpResult.GetErrorValue();
+        if (IsOnWinPosition(Field.GetPlayer(playerNumber)))
+        {
+            PlayerWonEvent.Invoke(playerNumber);
+            GameEndedEvent.Invoke();
+            _gameEnded = true;
+        }
+        
         return Option<Error>.None;
         
         bool IsValidJump(Point jumpPosition) =>
@@ -183,5 +198,13 @@ public class Quoridor
                 : Player2WinPositions;
             return !_pathFinder.PathToAnyExists(from: playerPosition, destinations: winPositions);
         }
+    }
+
+    private bool IsOnWinPosition(Player player)
+    {
+        var playerWinPositions = player.Number is PlayerNumber.First
+            ? Player1WinPositions
+            : Player2WinPositions;
+        return playerWinPositions.Contains(player.Position);
     }
 }
