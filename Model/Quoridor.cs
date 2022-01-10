@@ -184,6 +184,4 @@ public class Quoridor
             return !_pathFinder.PathToAnyExists(from: playerPosition, destinations: winPositions);
         }
     }
-
-
 }
