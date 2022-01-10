@@ -71,20 +71,32 @@ public class View
     {
         var message = action switch
         {
-            MovePlayer move => $"{move.ActorNumber} moved to {move.NewPosition}",
-            JumpPlayer jump => $"{jump.ActorNumber} jumped to {jump.NewPosition}",
+            MovePlayer move => $"{move.ActorNumber} moved to {CellPositionToString(move.NewPosition)}",
+            JumpPlayer jump => $"{jump.ActorNumber} jumped to {CellPositionToString(jump.NewPosition)}",
             PlaceWall placeWall => $"{placeWall.ActorNumber} placed wall {WallToString(placeWall.NewWall)}"
         };
         Redraw(information: message);
     }
 
-    //TODO
+    private static readonly Dictionary<int, string> cellXToLetter = new()
+    {
+        {0, "A"}, {1, "B"}, {2, "C"}, {3, "D"}, {4, "E"}, {5, "F"}, {6, "G"}, {7, "H"}, {8, "I"}
+    };
+
+    private static string CellPositionToString(Point cellPosition)
+    {
+        string x = cellXToLetter[cellPosition.X];
+        // for user numbers start from 1, not 0
+        string y = (cellPosition.Y + 1).ToString();
+        return $"{x}{y}";
+    }
+    
     private static readonly Dictionary<int, string> wallXToLetter = new()
     {
         {0, "S"}, {1, "T"}, {2, "U"}, {3, "V"}, {4, "W"}, {5, "X"}, {6, "Y"}, {7, "Z"}
     };
 
-    static string WallToString(Wall wall)
+    private static string WallToString(Wall wall)
     {
         string x = wallXToLetter[wall.Position.X];
         // for user numbers start from 1, not 0
