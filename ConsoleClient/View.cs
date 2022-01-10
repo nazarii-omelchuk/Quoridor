@@ -97,14 +97,14 @@ public class View
         return $"{x}{y}";
     }
     
-    private static readonly Dictionary<int, string> wallXToLetter = new()
+    private static readonly Dictionary<int, string> WallXToLetter = new()
     {
         {0, "S"}, {1, "T"}, {2, "U"}, {3, "V"}, {4, "W"}, {5, "X"}, {6, "Y"}, {7, "Z"}
     };
 
     private static string WallToString(Wall wall)
     {
-        string x = wallXToLetter[wall.Position.X];
+        string x = WallXToLetter[wall.Position.X];
         // for user numbers start from 1, not 0
         string y = (wall.Position.Y + 1).ToString();
         string orientation = wall.Orientation is Orientation.Horizontal
