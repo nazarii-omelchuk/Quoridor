@@ -52,7 +52,8 @@ public class Controller
     private Option<Error> HandleMoveCommand(string command)
     {
         command = command.Substring("move".Length)
-            .TrimStart();
+            .TrimStart()
+            .ToUpper();
         Option<Point> newPosition = StringCellToPoint(command);
         if (newPosition.IsEmpty)
             return new Error("Incorrect point format");
@@ -72,7 +73,8 @@ public class Controller
     private Option<Error> HandleWallCommand(string command)
     {
         command = command.Substring("wall".Length)
-            .TrimStart();
+            .TrimStart()
+            .ToUpper();
         Option<Wall> wall = StringWallToWall(command);
         if (wall.IsEmpty)
             return new Error("Incorrect wall format");
