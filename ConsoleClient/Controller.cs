@@ -30,7 +30,7 @@ public class Controller
         if (input == "start")
             _model.StartNewGame();
         else if (input == "exit")
-            _model.EndGame();
+            maybeError = HandleExitCommand();
         else if (input.StartsWith("move"))
             maybeError = HandleMoveCommand(input);
         else if (input.StartsWith("jump"))
@@ -40,6 +40,13 @@ public class Controller
         else
             maybeError = new Error("Incorrect command");
         return maybeError;
+    }
+
+    private Option<Error> HandleExitCommand()
+    {
+        _model.EndGame();
+        View.Stop();
+        return Option<Error>.None;
     }
 
     private Option<Error> HandleMoveCommand(string command)
