@@ -27,7 +27,7 @@ public class QuoridorModel
     public Action GameStartedEvent;
     public Action GameEndedEvent;
     public Action<PlayerNumber> PlayerWonEvent;
-    public Action<Field> MoveWasMadeEvent;
+    public Action<PlayerAction, Field> PlayerDidSomethingEvent;
 
     private static readonly List<Point> Player1WinPositions = new()
     {
@@ -73,6 +73,7 @@ public class QuoridorModel
         if (moveResult.IsError)
             return moveResult.GetErrorValue();
 
+        PlayerDidSomethingEvent.Invoke(new MovePlayer(playerNumber, newPosition), Field);
         if (IsOnWinPosition(Field.GetPlayer(playerNumber)))
         {
             PlayerWonEvent.Invoke(playerNumber);
@@ -106,6 +107,8 @@ public class QuoridorModel
         var jumpResult = Field.MovePlayer(playerNumber, newPosition);
         if (jumpResult.IsError)
             return jumpResult.GetErrorValue();
+
+        PlayerDidSomethingEvent.Invoke(new JumpPlayer(playerNumber, newPosition), Field);
         if (IsOnWinPosition(Field.GetPlayer(playerNumber)))
         {
             PlayerWonEvent.Invoke(playerNumber);
@@ -187,9 +190,9 @@ public class QuoridorModel
             return new Error("New wall blocks way for one of player");
         }
         player.DecreaseWallAmount();
+        PlayerDidSomethingEvent.Invoke(new PlaceWall(placingPlayerNumber, newWall), Field);
         return Option<Error>.None;
-        
-        
+
         bool WayToWinIsClosedForPlayer(PlayerNumber playerNumber)
         {
             Point playerPosition = Field.GetPlayer(playerNumber).Position;
