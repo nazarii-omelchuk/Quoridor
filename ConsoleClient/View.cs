@@ -1,4 +1,5 @@
-﻿using Quoridor.Model;
+﻿using System.Text;
+using Quoridor.Model;
 using Quoridor.Model.Entities;
 using Quoridor.Model.Util;
 
@@ -62,9 +63,60 @@ public class View
             Console.WriteLine(information);
     }
 
-    private string FieldToString(Field field)
+    private static string FieldToString(Field field)
     {
-        return field.ToString();
+        var middle = new StringBuilder();
+        foreach (var y in Enumerable.Range(0, Field.Height - 1))
+        {
+            var upperLine = CalculateUpperLine(y);
+            var bottomLine = CalculateBottomLine(y);
+            middle
+                .Append(upperLine)
+                .Append(bottomLine);
+        }
+
+        middle.Append(CalculateUpperLine(Field.Height - 1));
+        var firstLine = new StringBuilder("    A   B   C   D   E   F   G   H   I\n");
+        var lastLine =  new StringBuilder("      S   T   U   V   W   X   Y   Z\n");
+        return firstLine
+            .Append(middle)
+            .Append(lastLine)
+            .ToString();
+
+        StringBuilder CalculateUpperLine(int y)
+        {
+            var upperLineMiddle = new StringBuilder();
+            foreach (var x in Enumerable.Range(0, Field.Width - 1))
+            {
+                var cell = field.CellAt((x, y));
+                var separator = cell.HasAccessibleNeighbourAt(Direction.Right) ? "│" : "█";
+                char middleChar = ' ';
+                if (cell.Coordinates == field.Player1.Position)
+                    middleChar = '1';
+                else if (cell.Coordinates == field.Player2.Position)
+                    middleChar = '2';
+                upperLineMiddle.Append($" {middleChar} {separator}");
+            }
+            return new StringBuilder()
+                .Append($"{y + 1} │")
+                .Append(upperLineMiddle)
+                .Append("   │\n");
+        }
+
+        StringBuilder CalculateBottomLine(int y)
+        {
+            var bottomLineMiddle = new StringBuilder();
+            foreach (var x in Enumerable.Range(0, Field.Width))
+            {
+                var cell = field.CellAt((x, y));
+                var separator = cell.HasAccessibleNeighbourAt(Direction.Down) ? "───" : "■■■";
+                bottomLineMiddle.Append($" {separator}");
+            }
+            return new StringBuilder()
+                .Append("  ")
+                .Append(bottomLineMiddle)
+                .Append($"  {y + 1}\n");
+        }
     }
 
     private void DisplayGameEnd()
