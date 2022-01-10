@@ -39,9 +39,8 @@ public class View
     }
 
     private const string AvailableCommands =
-        "Available commands:\n" +
         "start - start new game\n" +
-        "exit - exit" +
+        "exit - exit\n" +
         "move E8 - move player to E8\n" +
         "jump A1 - jump player to A1\n" +
         "wall V7h - place wall at V7 (h - for horizontal, v for vertical)";
