@@ -10,6 +10,7 @@ public class View
     private QuoridorModel _model;
     private Controller _controller;
     private Field _field;
+    private bool _takeInput;
 
     public View(QuoridorModel model, Controller controller)
     {
@@ -29,14 +30,20 @@ public class View
         "Enter 'start' To start new game";
     public void Start()
     {
+        _takeInput = true;
         Console.WriteLine(GreetingMessage);
         string? input;
-        while ((input = Console.ReadLine()) is not null or "exit")
+        while (_takeInput && (input = Console.ReadLine())  is not null)
         {
             Option<Error> commandResult = _controller.HandleUserInput(input);
             if (commandResult.HasValue)
                 Redraw(information:commandResult.Get().Message);
         }
+    }
+
+    public void Stop()
+    {
+        _takeInput = false;
     }
 
     private const string AvailableCommands =
