@@ -12,7 +12,7 @@ const string greetingMessage =
      "Enter 'player' if you want to play against player\n";
 Console.Write(greetingMessage);
 string? userInput;
-while ((userInput = Console.ReadLine()) is not "bot" or "player")
+while ((userInput = Console.ReadLine()) is not ("player" or "bot"))
 {
      if (userInput is null) break;
      Console.WriteLine("Enter 'bot' or 'player'");
