@@ -7,13 +7,7 @@ public class DijkstraPathfinder : IPathFinder
 {
 
     private readonly int[,] _distancesFromStart = new int[Field.Height, Field.Height];
-    private readonly Field _field;
     private const int Infinity = int.MaxValue;
-
-    public DijkstraPathfinder(Field field)
-    {
-        _field = field;
-    }
 
     private int DistanceTo(FieldCell cell) =>
         _distancesFromStart[cell.Coordinates.Y, cell.Coordinates.X];
@@ -23,9 +17,9 @@ public class DijkstraPathfinder : IPathFinder
         _distancesFromStart[cell.Coordinates.Y, cell.Coordinates.X] = distance;
     }
 
-    public bool PathToAnyExists(Point from, List<Point> destinations)
+    public bool PathToAnyExists(Point from, List<Point> destinations, Field field)
     {
-        var startCell = _field.CellAt(from);
+        var startCell = field.CellAt(from);
         var unvisitedCells = new Queue<FieldCell>();
         unvisitedCells.Enqueue(startCell);
         var visitedCells = new List<FieldCell>();
@@ -41,13 +35,12 @@ public class DijkstraPathfinder : IPathFinder
                     unvisitedCells.Enqueue(neighbour);
             }
         }
-        return false;
-    }
+        return false;    }
 
-    public Option<int> FindShortestPathLenght(Point from, Point to)
+    public Option<int> FindShortestPathLenght(Point from, Point to, Field field)
     {
         ResetDistances();
-        var startCell = _field.CellAt(from);
+        var startCell = field.CellAt(from);
 
         SetDistanceTo(startCell, 0);
         var unvisitedCells = new Queue<FieldCell>();
@@ -67,13 +60,13 @@ public class DijkstraPathfinder : IPathFinder
             }
         }
 
-        var endCell = _field.CellAt(to);
+        var endCell = field.CellAt(to);
         var distanceToEndCell = DistanceTo(endCell);
         if (distanceToEndCell != Infinity)
             return distanceToEndCell;
         return Option<int>.None;
     }
-
+    
     private void ResetDistances()
     {
         foreach (var (x, y) in Field.GetCellsCoordinates())

@@ -8,7 +8,7 @@ namespace ModelTest;
 
 public abstract class AbstractPathfinderTests
 {
-    protected abstract IPathFinder CreatePathFinder(Field field);
+    protected abstract IPathFinder CreatePathFinder();
 
     protected Field _field;
     protected IPathFinder _pathFinder;
@@ -18,7 +18,7 @@ public abstract class AbstractPathfinderTests
         var player1 = new Player(PlayerNumber.First);
         var player2 = new Player(PlayerNumber.First);
         _field = new Field(player1, player2);
-        _pathFinder = CreatePathFinder(_field);
+        _pathFinder = CreatePathFinder();
     }
 
     [Test]
@@ -26,7 +26,7 @@ public abstract class AbstractPathfinderTests
     {
         var from = new Point(0, 0);
         var to = new Point(0, 8);
-        Option<int> shortestPath = _pathFinder.FindShortestPathLenght(from, to);
+        Option<int> shortestPath = _pathFinder.FindShortestPathLenght(from, to, _field);
         Assert.True(shortestPath.HasValue);
         Assert.AreEqual(8, shortestPath.Get());
     }
@@ -37,7 +37,7 @@ public abstract class AbstractPathfinderTests
         var from = new Point(0, 0);
         var to = new Point(0, 8);
         _field.PlaceWall(new Wall(Orientation.Horizontal, new Point(0, 5)));
-        Option<int> shortestPath = _pathFinder.FindShortestPathLenght(from, to);
+        Option<int> shortestPath = _pathFinder.FindShortestPathLenght(from, to, _field);
         Assert.True(shortestPath.HasValue);
         Assert.AreEqual(12, shortestPath.Get());
     }
@@ -55,7 +55,7 @@ public abstract class AbstractPathfinderTests
 
         var from = new Point(4, 0); 
         var to = new Point(4, 8);
-        Option<int> searchResult = _pathFinder.FindShortestPathLenght(from, to);
+        Option<int> searchResult = _pathFinder.FindShortestPathLenght(from, to, _field);
         Assert.IsTrue(searchResult.HasValue);
         Assert.AreEqual(12, searchResult.Get());
     }
@@ -151,7 +151,7 @@ public abstract class AbstractPathfinderTests
     public void Calculates_path_over_walls_correctly(Point from, Point to, int pathLength, Wall[] walls)
     {
         _field.PlaceWalls(walls);
-        Option<int> searchResult = _pathFinder.FindShortestPathLenght(from, to);
+        Option<int> searchResult = _pathFinder.FindShortestPathLenght(from, to, _field);
         Assert.IsTrue(searchResult.HasValue);
         Assert.AreEqual(pathLength, searchResult.Get());
     }
@@ -227,7 +227,7 @@ public abstract class AbstractPathfinderTests
     public void Calculates_no_path_over_walls_correctly(Point from, Point to, Wall[] walls)
     {
         _field.PlaceWalls(walls);
-        Option<int> searchResult = _pathFinder.FindShortestPathLenght(from, to);
+        Option<int> searchResult = _pathFinder.FindShortestPathLenght(from, to, _field);
         Assert.IsTrue(searchResult.IsEmpty);
     }
 }
@@ -237,9 +237,9 @@ public class PathfinderTests
 {
     private class DijkstraPathfinderTest : AbstractPathfinderTests
     {
-        protected override IPathFinder CreatePathFinder(Field field)
+        protected override IPathFinder CreatePathFinder()
         {
-            return new DijkstraPathfinder(field);
+            return new DijkstraPathfinder();
         }
     }
 }

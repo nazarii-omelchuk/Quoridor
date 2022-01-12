@@ -5,6 +5,6 @@ namespace Quoridor.Model.Pathfinding;
 
 public interface IPathFinder
 {
-    bool PathToAnyExists(Point from, List<Point> destinations);
-    Option<int> FindShortestPathLenght(Point from, Point to);
+    bool PathToAnyExists(Point from, List<Point> destinations, Field field);
+    Option<int> FindShortestPathLenght(Point from, Point to, Field field);
 }
