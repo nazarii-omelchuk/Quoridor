@@ -50,7 +50,7 @@ public class QuoridorModel
         Player1 = new Player(PlayerNumber.First);
         Player2 = new Player(PlayerNumber.Second);
         Field = new Field(Player1, Player2);
-        _pathFinder = new DijkstraPathfinder(Field);
+        _pathFinder = new DijkstraPathfinder();
         CurrentPlayer = PlayerNumber.First;
         _gameIsGoing = true;
         GameStartedEvent.Invoke(Field);
@@ -83,13 +83,13 @@ public class QuoridorModel
         return Option<Error>.None;
         
         bool IsValidMove(Point move) =>
-            CalculateAvailableMovePositions(playerNumber).Contains(move);
+            CalculateAvailableMovePositions(playerNumber, Field).Contains(move);
     }
 
-    public IEnumerable<Point> CalculateAvailableMovePositions(PlayerNumber playerNumber)
+    public static IEnumerable<Point> CalculateAvailableMovePositions(PlayerNumber playerNumber, Field field)
     {
-        var player = Field.GetPlayer(playerNumber);
-        return Field
+        var player = field.GetPlayer(playerNumber);
+        return field
             .CellAt(player.Position)
             .AccessibleNeighbours
             .Select(neighbour => neighbour.Coordinates);
@@ -115,16 +115,16 @@ public class QuoridorModel
         return Option<Error>.None;
         
         bool IsValidJump(Point jumpPosition) =>
-            GetPositionsAvailableForJump(playerNumber).Contains(jumpPosition);
+            CalculateAvailableJumpPositions(playerNumber, Field).Contains(jumpPosition);
     }
 
     //TODO rewrite to make less ugly
-    public IEnumerable<Point> GetPositionsAvailableForJump(PlayerNumber playerNumber)
+    public static IEnumerable<Point> CalculateAvailableJumpPositions(PlayerNumber playerNumber, Field field)
     {
-        var player = Field.GetPlayer(playerNumber);
-        var opponent = Field.GetPlayer(playerNumber.Opposite());
-        var playerCell = Field.CellAt(player.Position);
-        var opponentCell = Field.CellAt(opponent.Position);
+        var player = field.GetPlayer(playerNumber);
+        var opponent = field.GetPlayer(playerNumber.Opposite());
+        var playerCell = field.CellAt(player.Position);
+        var opponentCell = field.CellAt(opponent.Position);
         // If opponent is not near player jump is impossible
         if (!playerCell.AccessibleNeighbours.Contains(opponentCell))
             return Enumerable.Empty<Point>();
@@ -180,7 +180,7 @@ public class QuoridorModel
         if (placementResult.IsError)
             return placementResult.GetErrorValue();
 
-        if (WayToWinIsClosedForPlayer(PlayerNumber.First) || WayToWinIsClosedForPlayer(PlayerNumber.Second))
+        if (!BothPlayersHavePathToWin(Field))
         {
             Field.RemoveWall(newWall);
             return new Error("New wall blocks way for one of player");
@@ -190,15 +190,6 @@ public class QuoridorModel
         player.DecreaseWallAmount();
         PlayerDidSomethingEvent.Invoke(new PlaceWall(placingPlayerNumber, newWall), Field);
         return Option<Error>.None;
-
-        bool WayToWinIsClosedForPlayer(PlayerNumber playerNumber)
-        {
-            Point playerPosition = Field.GetPlayer(playerNumber).Position;
-            var winPositions = playerNumber is PlayerNumber.First 
-                ? Player1WinPositions 
-                : Player2WinPositions;
-            return !_pathFinder.PathToAnyExists(from: playerPosition, destinations: winPositions);
-        }
     }
 
     private bool IsOnWinPosition(Player player)
@@ -213,5 +204,46 @@ public class QuoridorModel
     {
         PlayerWonEvent.Invoke(winner);
         EndGame();
+    }
+
+    public static List<Wall> CalculateAvailableWallPlacements(Field field)
+    {
+        var result = new List<Wall>();
+        foreach (var y in Enumerable.Range(0, 8))
+        {
+            foreach (var x in Enumerable.Range(0, 8))
+            {
+                var wallHorizontal = new Wall(Orientation.Horizontal, (x, y));
+                var wallVertical = new Wall(Orientation.Vertical, (x, y));
+                if (IsWallPlaceable(wallHorizontal, field))
+                    result.Add(wallHorizontal);
+                if (IsWallPlaceable(wallVertical, field))
+                    result.Add(wallVertical);
+            }
+        }
+        return result;
+    }
+
+    private static bool IsWallPlaceable(Wall wall, Field field)
+    {
+        Result<Error> placementResult = field.PlaceWall(wall);
+        bool isPlaceable = placementResult.IsOk && BothPlayersHavePathToWin(field);
+        field.RemoveWall(wall);
+        return isPlaceable;
+    }
+
+    private static bool BothPlayersHavePathToWin(Field field)
+    {
+        return !PlayerHasPathToWin(PlayerNumber.First) && !PlayerHasPathToWin(PlayerNumber.Second);
+
+        bool PlayerHasPathToWin(PlayerNumber playerNumber)
+        {
+            Point playerPosition = field.GetPlayer(playerNumber).Position;
+            var winPositions = playerNumber is PlayerNumber.First
+                ? Player1WinPositions
+                : Player2WinPositions;
+            IPathFinder pathFinder = new DijkstraPathfinder();
+            return  pathFinder.PathToAnyExists(from: playerPosition, destinations: winPositions, field);
+        }
     }
 }
