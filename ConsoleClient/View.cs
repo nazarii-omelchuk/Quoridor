@@ -1,4 +1,5 @@
 ﻿using System.Text;
+using ConsoleUtil;
 using Quoridor.Model;
 using Quoridor.Model.Entities;
 using Quoridor.Model.Util;
@@ -131,40 +132,14 @@ public class View
     {
         var message = action switch
         {
-            MovePlayer move => $"{move.ActorNumber} player moved to {CellPositionToString(move.NewPosition)}",
-            JumpPlayer jump => $"{jump.ActorNumber} player jumped to {CellPositionToString(jump.NewPosition)}",
-            PlaceWall placeWall => $"{placeWall.ActorNumber} player placed wall {WallToString(placeWall.NewWall)}"
+            MovePlayer move =>
+                $"{move.ActorNumber} player moved to {Convertor.CellPositionToString(move.NewPosition)}",
+            JumpPlayer jump =>
+                $"{jump.ActorNumber} player jumped to {Convertor.CellPositionToString(jump.NewPosition)}",
+            PlaceWall placeWall =>
+                $"{placeWall.ActorNumber} player placed wall {Convertor.WallToString(placeWall.NewWall)}"
         };
         Redraw(information: message);
-    }
-
-    private static readonly Dictionary<int, string> CellXToLetter = new()
-    {
-        {0, "A"}, {1, "B"}, {2, "C"}, {3, "D"}, {4, "E"}, {5, "F"}, {6, "G"}, {7, "H"}, {8, "I"}
-    };
-
-    private static string CellPositionToString(Point cellPosition)
-    {
-        string x = CellXToLetter[cellPosition.X];
-        // for user numbers start from 1, not 0
-        string y = (cellPosition.Y + 1).ToString();
-        return $"{x}{y}";
-    }
-    
-    private static readonly Dictionary<int, string> WallXToLetter = new()
-    {
-        {0, "S"}, {1, "T"}, {2, "U"}, {3, "V"}, {4, "W"}, {5, "X"}, {6, "Y"}, {7, "Z"}
-    };
-
-    private static string WallToString(Wall wall)
-    {
-        string x = WallXToLetter[wall.Position.X];
-        // for user numbers start from 1, not 0
-        string y = (wall.Position.Y + 1).ToString();
-        string orientation = wall.Orientation is Orientation.Horizontal
-            ? "H"
-            : "V";
-        return $"{x}{y}{orientation}";
     }
 
     private void DisplayPlayerWon(PlayerNumber winnerNumber)

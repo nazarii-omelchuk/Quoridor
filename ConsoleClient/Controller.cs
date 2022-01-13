@@ -1,4 +1,5 @@
-﻿using Quoridor.Model;
+﻿using ConsoleUtil;
+using Quoridor.Model;
 using Quoridor.Model.Entities;
 using Quoridor.Model.Util;
 
@@ -63,7 +64,7 @@ public class Controller
         command = command.Substring("move".Length)
             .TrimStart()
             .ToUpper();
-        Option<Point> newPosition = StringCellToPoint(command);
+        Option<Point> newPosition = Convertor.StringCellToPoint(command);
         if (newPosition.IsEmpty)
             return new Error("Incorrect point format");
         return _model.MovePlayer(GetPlayerNumber(), newPosition.Get());
@@ -73,7 +74,7 @@ public class Controller
     {
         command = command.Substring("jump".Length)
             .TrimStart();
-        Option<Point> newPosition = StringCellToPoint(command);
+        Option<Point> newPosition = Convertor.StringCellToPoint(command);
         if (newPosition.IsEmpty)
             return new Error("Incorrect point format");
         return _model.JumpPlayer(GetPlayerNumber(), newPosition.Get());
@@ -84,63 +85,10 @@ public class Controller
         command = command.Substring("wall".Length)
             .TrimStart()
             .ToUpper();
-        Option<Wall> wall = StringWallToWall(command);
+        Option<Wall> wall = Convertor.StringWallToWall(command);
         if (wall.IsEmpty)
             return new Error("Incorrect wall format");
         return _model.PlaceWall(GetPlayerNumber(), wall.Get());
-    }
-
-    private const int CellCoordinatesLenght = 2;
-    private static readonly Dictionary<string, int> CellXLetterToNumber = new()
-    {
-        {"A", 0}, {"B", 1}, {"C", 2}, {"D", 3}, {"E", 4}, {"F", 5}, {"G", 6}, {"H", 7}, {"I", 8}
-
-    };
-    private Option<Point> StringCellToPoint(string stringCell)
-    {
-        if (stringCell.Length is not CellCoordinatesLenght)
-            return Option<Point>.None;
-        var stringX = stringCell[0].ToString();
-        var stringY = stringCell[1].ToString();
-        int x;
-        if (!CellXLetterToNumber.TryGetValue(stringX, out x))
-            return Option<Point>.None;
-        int y;
-        if (!int.TryParse(stringY, out y))
-            return Option<Point>.None;
-        //conversion to indexation from 0
-        y--;
-        return new Point(x, y);
-    }
-
-
-    private const int WallCoordinatesLenght = 3;
-    private static readonly Dictionary<string, int> WallStringXToNumber = new()
-    {
-        {"S", 0}, {"T", 1}, {"U", 2}, {"V", 3}, {"W", 4}, {"X", 5}, {"Y", 6}, {"Z", 7}
-    };
-    private static Option<Wall> StringWallToWall(string stringWall)
-    {
-        if (stringWall.Length is not WallCoordinatesLenght)
-            return Option<Wall>.None;
-        string stringX = stringWall[0].ToString();
-        string stringY = stringWall[1].ToString();
-        string stringOrientation = stringWall[2].ToString();
-        int x, y;
-        Orientation wallOrientation;
-        if (!WallStringXToNumber.TryGetValue(stringX, out x))
-            return Option<Wall>.None;
-        if (!int.TryParse(stringY, out y))
-            return Option<Wall>.None;
-        //conversion to indexation from 0
-        y--;
-        if (stringOrientation is "H")
-            wallOrientation = Orientation.Horizontal;
-        else if (stringOrientation is "V")
-            wallOrientation = Orientation.Vertical;
-        else
-            return Option<Wall>.None;
-        return new Wall(wallOrientation, (x, y));
     }
 
     private PlayerNumber GetPlayerNumber()
