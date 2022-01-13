@@ -192,7 +192,7 @@ public class QuoridorModel
         return Option<Error>.None;
     }
 
-    private bool IsOnWinPosition(Player player)
+    public static bool IsOnWinPosition(Player player)
     {
         var playerWinPositions = player.Number is PlayerNumber.First
             ? Player1WinPositions
