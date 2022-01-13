@@ -41,15 +41,30 @@ public class Controller
             _model.StartNewGame();
         else if (input == "exit")
             maybeError = HandleExitCommand();
-        else if (input.StartsWith("move"))
-            maybeError = HandleMoveCommand(input);
-        else if (input.StartsWith("jump"))
-            maybeError = HandleJumpCommand(input);
-        else if (input.StartsWith("wall"))
-            maybeError = HandleWallCommand(input);
         else
-            maybeError = new Error("Incorrect command");
+            maybeError = HandlePlayerActionCommand(input, GetPlayerNumber());
         return maybeError;
+    }
+
+    private Option<Error> HandlePlayerActionCommand(string input, PlayerNumber playerNumber)
+    {
+        OneOf<PlayerAction, Error> maybeAction = Convertor.StringToPlayerAction(input, playerNumber);
+        if (maybeAction.IsSecond)
+            return maybeAction.GetSecond();
+        var action = maybeAction.GetFirst();
+        return ApplyAction(action);
+    }
+
+    private Option<Error> ApplyAction(PlayerAction action)
+    {
+        PlayerNumber actorNumber = action.ActorNumber;
+        Option<Error> result = action switch
+        {
+            MovePlayer movePlayer => _model.MovePlayer(actorNumber, movePlayer.NewPosition),
+            JumpPlayer jumpPlayer => _model.JumpPlayer(actorNumber, jumpPlayer.NewPosition),
+            PlaceWall placeWall => _model.PlaceWall(actorNumber, placeWall.NewWall)
+        };
+        return result;
     }
 
     private Option<Error> HandleExitCommand()
@@ -57,38 +72,6 @@ public class Controller
         _model.EndGame();
         View.Stop();
         return Option<Error>.None;
-    }
-
-    private Option<Error> HandleMoveCommand(string command)
-    {
-        command = command.Substring("move".Length)
-            .TrimStart()
-            .ToUpper();
-        Option<Point> newPosition = Convertor.StringCellToPoint(command);
-        if (newPosition.IsEmpty)
-            return new Error("Incorrect point format");
-        return _model.MovePlayer(GetPlayerNumber(), newPosition.Get());
-    }
-
-    private Option<Error> HandleJumpCommand(string command)
-    {
-        command = command.Substring("jump".Length)
-            .TrimStart();
-        Option<Point> newPosition = Convertor.StringCellToPoint(command);
-        if (newPosition.IsEmpty)
-            return new Error("Incorrect point format");
-        return _model.JumpPlayer(GetPlayerNumber(), newPosition.Get());
-    }
-
-    private Option<Error> HandleWallCommand(string command)
-    {
-        command = command.Substring("wall".Length)
-            .TrimStart()
-            .ToUpper();
-        Option<Wall> wall = Convertor.StringWallToWall(command);
-        if (wall.IsEmpty)
-            return new Error("Incorrect wall format");
-        return _model.PlaceWall(GetPlayerNumber(), wall.Get());
     }
 
     private PlayerNumber GetPlayerNumber()

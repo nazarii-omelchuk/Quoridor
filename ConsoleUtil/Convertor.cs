@@ -87,4 +87,48 @@ public static class Convertor
             return Option<Wall>.None;
         return new Wall(wallOrientation, (x, y));
     }
+
+    public static OneOf<PlayerAction, Error> StringToPlayerAction(string stringCommand, PlayerNumber actor)
+    {
+        if (stringCommand.StartsWith("move"))
+            return ParseMoveAction(stringCommand, actor);
+        if (stringCommand.StartsWith("jump"))
+            return ParseJumpAction(stringCommand, actor);
+        if (stringCommand.StartsWith("wall"))
+            return ParsePlaceWallAction(stringCommand, actor);
+        return new Error("Action not supported");
+
+        OneOf<PlayerAction, Error> ParseMoveAction(string command, PlayerNumber actor)
+        {
+            command = command.Substring("move".Length)
+                .TrimStart()
+                .ToUpper();
+            Option<Point> newPosition = StringCellToPoint(command);
+            if (newPosition.IsEmpty)
+                return new Error("Incorrect point format");
+            return new MovePlayer(actor, newPosition.Get());
+        }
+
+        OneOf<PlayerAction, Error> ParseJumpAction(string command, PlayerNumber actor)
+        {
+            command = command.Substring("jump".Length)
+                .TrimStart()
+                .ToUpper();
+            Option<Point> newPosition = StringCellToPoint(command);
+            if (newPosition.IsEmpty)
+                return new Error("Incorrect point format");
+            return new JumpPlayer(actor, newPosition.Get());
+        }
+
+        OneOf<PlayerAction, Error> ParsePlaceWallAction(string command, PlayerNumber actor)
+        {
+            command = command.Substring("wall".Length)
+                .TrimStart()
+                .ToUpper();
+            Option<Wall> wall = StringWallToWall(command);
+            if (wall.IsEmpty)
+                return new Error("Incorrect wall format");
+            return new PlaceWall(actor, wall.Get());
+        }
+    }
 }
