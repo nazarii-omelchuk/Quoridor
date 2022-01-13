@@ -243,7 +243,7 @@ public class QuoridorModel
                 ? Player1WinPositions
                 : Player2WinPositions;
             IPathFinder pathFinder = new DijkstraPathfinder();
-            return  pathFinder.PathToAnyExists(from: playerPosition, destinations: winPositions, field);
+            return  pathFinder.PathToAnyExists(start: playerPosition, destinations: winPositions, field);
         }
     }
 }
