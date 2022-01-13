@@ -50,7 +50,9 @@ public class DumbAi
             } while (!wallWasValid);
         }
 
-        var availableMoves = _model.CalculateAvailableMovePositions(_botPlayerNumber).ToList();
+        var availableMoves = QuoridorModel
+            .CalculateAvailableMovePositions(_botPlayerNumber, _model.Field)
+            .ToList();
         var chosenMove = availableMoves[_random.Next(0, availableMoves.Count)];
         _model.MovePlayer(_botPlayerNumber, chosenMove);
     }
