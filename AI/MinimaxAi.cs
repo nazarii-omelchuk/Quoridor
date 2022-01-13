@@ -1,0 +1,151 @@
+﻿using Quoridor.Model;
+using Quoridor.Model.Entities;
+using Quoridor.Model.Pathfinding;
+using Quoridor.Model.Util;
+
+namespace AI;
+
+public class MinimaxAi
+{
+    private readonly QuoridorModel _model;
+    private readonly PlayerNumber _botPlayerNumber;
+    private const int MaxSearchDepth = 10;
+    private readonly IPathFinder _pathFinder = new DijkstraPathfinder();
+
+    public MinimaxAi(QuoridorModel model, PlayerNumber botPlayerNumber)
+    {
+        _model = model;
+        _botPlayerNumber = botPlayerNumber;
+        _model.GameStartedEvent += HandleGameStarted;
+        _model.PlayerDidSomethingEvent += HandleMoveWasMade;
+    }
+
+    private void HandleGameStarted(Field _)
+    {
+        if (_botPlayerNumber is PlayerNumber.First)
+            MakeMove();
+    }
+    private void HandleMoveWasMade(PlayerAction action, Field _)
+    {
+        if (action.ActorNumber == _botPlayerNumber)
+            return;
+        // 
+        MakeMove();
+    }
+
+    private void MakeMove()
+    {
+    }
+
+    private PlayerAction ChooseAction()
+    {
+        Field field = _model.Field;
+        Player player = field.GetPlayer(_botPlayerNumber);
+        List<PlayerAction> possibleActions = GetAvailableActions(_botPlayerNumber, field);
+        PlayerAction bestAction = possibleActions[0];
+        int bestScore = int.MinValue;
+        foreach (var action in possibleActions)
+        {
+            Point previousPlayerPosition = player.Position;
+            ApplyAction(action, field);
+            int score = Minimax(field, _botPlayerNumber, MaxSearchDepth);
+            if (score > bestScore)
+            {
+                bestScore = score;
+                bestAction = action;
+            }
+            RewertAction(action, previousPlayerPosition, field);
+        }
+        return bestAction;
+    }
+
+    private int Minimax(Field field, PlayerNumber botPlayerNumber, int maxDepth)
+    {
+        return recursiveMinimax(field, botPlayerNumber, 0);
+        int recursiveMinimax(Field field, PlayerNumber playerNumber, int depth)
+        {
+            var player = field.GetPlayer(playerNumber);
+            if (depth == maxDepth || QuoridorModel.IsOnWinPosition(player))
+                return Sev(field);
+            int result;
+            if (playerNumber is PlayerNumber.First)
+            {
+                result = int.MinValue;
+                foreach (var action in GetAvailableActions(playerNumber, field))
+                {
+                    Point lastPlayerPosition = field.GetPlayer(playerNumber).Position;
+                    ApplyAction(action, field);
+                    result = Math.Max(result, recursiveMinimax(field, playerNumber.Opposite(), depth + 1));
+                    RewertAction(action, lastPlayerPosition, field);
+                }
+            }
+            else
+            {
+                result = int.MaxValue;
+                foreach (var action in GetAvailableActions(playerNumber, field))
+                {
+                    Point lastPlayerPosition = field.GetPlayer(playerNumber).Position;
+                    ApplyAction(action, field);
+                    result = Math.Min(result, recursiveMinimax(field, playerNumber.Opposite(), depth + 1));
+                    RewertAction(action, lastPlayerPosition, field);
+                }
+            }
+            return result;
+        }
+    }
+
+    private int Sev(Field field)
+    {
+        int minPathToVictoryForPlayer1 = _pathFinder.FindShortestPathToAny(
+            field.Player1.Position, QuoridorModel.Player1WinPositions, field).Get();
+        int minPathToVictoryForPlayer2 = _pathFinder.FindShortestPathToAny(
+            field.Player2.Position, QuoridorModel.Player2WinPositions, field).Get();
+        return minPathToVictoryForPlayer2 - minPathToVictoryForPlayer1;
+    }
+
+    private List<PlayerAction> GetAvailableActions(PlayerNumber playerNumber, Field field)
+    {
+        IEnumerable<PlayerAction> movePlayerActions = QuoridorModel
+            .CalculateAvailableMovePositions(playerNumber, field)
+            .Select(point => new MovePlayer(playerNumber, point));
+        IEnumerable<PlayerAction> jumpPlayerActions = QuoridorModel
+            .CalculateAvailableJumpPositions(playerNumber, field)
+            .Select(point => new JumpPlayer(playerNumber, point));
+        IEnumerable<PlayerAction> placeWallActions;
+        if (field.GetPlayer(playerNumber).HasWalls)
+        {
+            placeWallActions = QuoridorModel
+                    .CalculateAvailableWallPlacements(field)
+                    .Select(wall => new PlaceWall(_botPlayerNumber, wall));
+        }
+        else
+        {
+            placeWallActions = Enumerable.Empty<PlayerAction>();
+        }
+
+        var result = movePlayerActions.ToList();
+        result.AddRange(jumpPlayerActions);
+        result.AddRange(placeWallActions);
+        return result;
+    }
+
+    private Result<Error> ApplyAction(PlayerAction action, Field field)
+    {
+        return action switch
+        {
+            MovePlayer movePlayer => field.MovePlayer(movePlayer.ActorNumber, movePlayer.NewPosition),
+            JumpPlayer jumpPlayer => field.MovePlayer(jumpPlayer.ActorNumber, jumpPlayer.NewPosition),
+            PlaceWall placeWall => field.PlaceWall(placeWall.NewWall),
+        };
+    }
+    
+    private Result<Error> RewertAction(PlayerAction action, Point previousPlayerPosition, Field field)
+    {
+        return action switch
+        {
+            MovePlayer movePlayer => field.MovePlayer(movePlayer.ActorNumber, previousPlayerPosition),
+            JumpPlayer jumpPlayer => field.MovePlayer(jumpPlayer.ActorNumber, previousPlayerPosition),
+            PlaceWall placeWall => field.PlaceWall(placeWall.NewWall),
+        };
+    }
+}
