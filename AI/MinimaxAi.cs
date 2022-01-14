@@ -141,23 +141,41 @@ public class MinimaxAi
         return result;
     }
 
-    private Result<Error> ApplyAction(PlayerAction action, Field field)
+    private static void ApplyAction(PlayerAction action, Field field)
     {
-        return action switch
+        var actorNumber = action.ActorNumber;
+        switch (action)
         {
-            MovePlayer movePlayer => field.MovePlayer(movePlayer.ActorNumber, movePlayer.NewPosition),
-            JumpPlayer jumpPlayer => field.MovePlayer(jumpPlayer.ActorNumber, jumpPlayer.NewPosition),
-            PlaceWall placeWall => field.PlaceWall(placeWall.NewWall),
-        };
+            case MovePlayer movePlayer:
+                field.MovePlayer(actorNumber, movePlayer.NewPosition);
+                break;
+            case JumpPlayer jumpPlayer:
+                field.MovePlayer(actorNumber, jumpPlayer.NewPosition);
+                break;
+            case PlaceWall placeWall:
+                field.PlaceWall(placeWall.NewWall);
+                break;
+            default:
+                throw new InvalidOperationException();
+        }
     }
     
-    private Result<Error> RewertAction(PlayerAction action, Point previousPlayerPosition, Field field)
+    private static void RewertAction(PlayerAction action, Point previousPlayerPosition, Field field)
     {
-        return action switch
+        var actorNumber = action.ActorNumber;
+        switch (action)
         {
-            MovePlayer movePlayer => field.MovePlayer(movePlayer.ActorNumber, previousPlayerPosition),
-            JumpPlayer jumpPlayer => field.MovePlayer(jumpPlayer.ActorNumber, previousPlayerPosition),
-            PlaceWall placeWall => field.PlaceWall(placeWall.NewWall),
-        };
+            case MovePlayer:
+                field.MovePlayer(actorNumber, previousPlayerPosition);
+                break;
+            case JumpPlayer:
+                field.MovePlayer(actorNumber, previousPlayerPosition);
+                break;
+            case PlaceWall placeWall:
+                field.RemoveWall(placeWall.NewWall);
+                break;
+            default:
+                throw new InvalidOperationException();
+        }
     }
 }
