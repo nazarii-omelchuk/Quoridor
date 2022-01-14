@@ -35,6 +35,10 @@ public class MinimaxAi
 
     private void MakeMove()
     {
+        var action = ChooseOptimalAction(_model.Field, _botPlayerNumber, _maxSearchDepth);
+        Option<Error> actionResult = MakeAction(action);
+        if (actionResult.HasValue)
+            throw new Exception(actionResult.Get().Message);
     }
 
     private Option<Error> MakeAction(PlayerAction action)
