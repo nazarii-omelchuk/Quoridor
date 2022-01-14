@@ -35,7 +35,8 @@ public class DijkstraPathfinder : IPathFinder
                     unvisitedCells.Enqueue(neighbour);
             }
         }
-        return false;    }
+        return false;
+    }
 
     public Option<int> FindShortestPathLenght(Point start, Point destination, Field field)
     {
