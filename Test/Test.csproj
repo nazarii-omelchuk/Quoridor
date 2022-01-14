@@ -8,7 +8,7 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\Model\Model.csproj" />
+      <ProjectReference Include="..\AI\AI.csproj" />
     </ItemGroup>
 
 </Project>
