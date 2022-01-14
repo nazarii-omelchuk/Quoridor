@@ -16,5 +16,6 @@ else
     throw new InvalidOperationException("Must enter only 'white' or 'black'");
 var model = new QuoridorModel();
 var controller = new Controller(model, botPlayerNumber);
-var ai = new MinimaxAi(model, botPlayerNumber);
+const int maxSearchDepth = 0;
+var ai = new MinimaxAi(model, botPlayerNumber, maxSearchDepth);
 controller.Start();
