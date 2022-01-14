@@ -29,12 +29,12 @@ public class QuoridorModel
     public Action<PlayerNumber> PlayerWonEvent;
     public Action<PlayerAction, Field> PlayerDidSomethingEvent;
 
-    public static readonly List<Point> Player1WinPositions = new()
+    public static readonly HashSet<Point> Player1WinPositions = new()
     {
         (0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0), (6, 0), (7, 0), (8, 0)
     };
     
-    public static readonly List<Point> Player2WinPositions = new()
+    public static readonly HashSet<Point> Player2WinPositions = new()
     {
         (0, 8), (1, 8), (2, 8), (3, 8), (4, 8), (5, 8), (6, 8), (7, 8), (8, 8)
     };

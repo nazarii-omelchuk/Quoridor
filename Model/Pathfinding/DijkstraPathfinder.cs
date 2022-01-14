@@ -17,7 +17,7 @@ public class DijkstraPathfinder : IPathFinder
         _distancesFromStart[cell.Coordinates.Y, cell.Coordinates.X] = distance;
     }
 
-    public bool PathToAnyExists(Point start, List<Point> destinations, Field field)
+    public bool PathToAnyExists(Point start, HashSet<Point> destinations, Field field)
     {
         var startCell = field.CellAt(start);
         var unvisitedCells = new Queue<FieldCell>();
@@ -48,7 +48,7 @@ public class DijkstraPathfinder : IPathFinder
         return Option<int>.None;
     }
 
-    public Option<int> FindShortestPathToAny(Point start, List<Point> destinations, Field field)
+    public Option<int> FindShortestPathToAny(Point start, HashSet<Point> destinations, Field field)
     {
         CalculateDistances(start, field);
         var destinationCells = destinations.Select(field.CellAt);
