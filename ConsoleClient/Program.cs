@@ -39,7 +39,7 @@ else if (userInput is "bot")
      var controller = new Controller(model, isInSinglePlayerMode:true, playerNumber);
      var view = controller.View;
      const int maxSearchDepth = 0;
-     QuoridorBot bot = new QuoridorBot(playerNumber, new MinimaxAi(maxSearchDepth));
+     QuoridorBot bot = new QuoridorBot(playerNumber.Opposite(), new DumbAi());
      bot.AttachToModel(model);
      model.StartNewGame();
      view.Start();
