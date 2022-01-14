@@ -27,7 +27,7 @@ public class DumbAi : IQuoridorAi
         List<Point> availableMoves = QuoridorModel
             .CalculateAvailableMovePositions(playerMakingMove, currentField)
             .ToList();
-        Point chosenMovePosition = availableMoves[_random.Next(0, availableMoves.Count)];
+        Point chosenMovePosition = availableMoves.RandomElement().Get();
         return new MovePlayer(playerMakingMove, chosenMovePosition);
 
         Wall GenRandomWall()
