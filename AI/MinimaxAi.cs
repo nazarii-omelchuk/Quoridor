@@ -30,7 +30,6 @@ public class MinimaxAi
     {
         if (action.ActorNumber == _botPlayerNumber)
             return;
-        // 
         MakeMove();
     }
 
@@ -38,11 +37,22 @@ public class MinimaxAi
     {
     }
 
-    private PlayerAction ChooseAction()
+    private Option<Error> MakeAction(PlayerAction action)
     {
-        Field field = _model.Field;
-        Player player = field.GetPlayer(_botPlayerNumber);
-        List<PlayerAction> possibleActions = GetAvailableActions(_botPlayerNumber, field);
+        PlayerNumber actorNumber = action.ActorNumber;
+        return action switch
+        {
+            MovePlayer movePlayer => _model.MovePlayer(actorNumber, movePlayer.NewPosition),
+            JumpPlayer jumpPlayer => _model.MovePlayer(actorNumber, jumpPlayer.NewPosition),
+            PlaceWall placeWall => _model.PlaceWall(actorNumber, placeWall.NewWall),
+            _ => throw new ArgumentOutOfRangeException(nameof(action), action, null)
+        };
+    }
+
+    public static PlayerAction ChooseOptimalAction(Field field, PlayerNumber playerNumber, int maxSearchDepth=0)
+    {
+        Player player = field.GetPlayer(playerNumber);
+        List<PlayerAction> possibleActions = GetAvailableActions(playerNumber, field);
         PlayerAction bestAction = possibleActions[0];
         int bestScore = int.MinValue;
         foreach (var action in possibleActions)
