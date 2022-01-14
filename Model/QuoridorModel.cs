@@ -234,7 +234,7 @@ public class QuoridorModel
 
     private static bool BothPlayersHavePathToWin(Field field)
     {
-        return !PlayerHasPathToWin(PlayerNumber.First) && !PlayerHasPathToWin(PlayerNumber.Second);
+        return PlayerHasPathToWin(PlayerNumber.First) && PlayerHasPathToWin(PlayerNumber.Second);
 
         bool PlayerHasPathToWin(PlayerNumber playerNumber)
         {
