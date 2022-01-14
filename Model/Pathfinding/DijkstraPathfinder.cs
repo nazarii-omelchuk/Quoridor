@@ -22,7 +22,7 @@ public class DijkstraPathfinder : IPathFinder
         var startCell = field.CellAt(start);
         var unvisitedCells = new Queue<FieldCell>();
         unvisitedCells.Enqueue(startCell);
-        var visitedCells = new List<FieldCell>();
+        var visitedCells = new HashSet<FieldCell>();
         while (unvisitedCells.Any())
         {
             var cell = unvisitedCells.Dequeue();
@@ -73,7 +73,7 @@ public class DijkstraPathfinder : IPathFinder
 
         SetDistanceTo(startCell, 0);
         var unvisitedCells = new Queue<FieldCell>();
-        var visitedCells = new List<FieldCell>();
+        var visitedCells = new HashSet<FieldCell>();
         unvisitedCells.Enqueue(startCell);
         while (unvisitedCells.Any())
         {
