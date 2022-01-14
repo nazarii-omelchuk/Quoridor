@@ -17,10 +17,7 @@ public class DumbAi : IQuoridorAi
             bool isWallPlaceable;
             do
             {
-                int x = _random.Next(0, Field.Width);
-                int y = _random.Next(0, Field.Height);
-                Orientation orientation = _random.Next(0, 1) is 0 ? Orientation.Horizontal : Orientation.Vertical;
-                wall = new Wall(orientation, (x, y));
+                wall = GenRandomWall();
                 isWallPlaceable = QuoridorModel.IsWallPlaceable(wall, currentField);
             } while (!isWallPlaceable);
 
@@ -32,5 +29,13 @@ public class DumbAi : IQuoridorAi
             .ToList();
         Point chosenMovePosition = availableMoves[_random.Next(0, availableMoves.Count)];
         return new MovePlayer(playerMakingMove, chosenMovePosition);
+
+        Wall GenRandomWall()
+        {
+            int x = _random.Next(0, Field.Width);
+            int y = _random.Next(0, Field.Height);
+            Orientation orientation = _random.Next(0, 1) is 0 ? Orientation.Horizontal : Orientation.Vertical;
+            return new Wall(orientation, (x, y));
+        }
     }
 }
