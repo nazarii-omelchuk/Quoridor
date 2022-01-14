@@ -1,75 +1,36 @@
 ﻿using Quoridor.Model;
 using Quoridor.Model.Entities;
 using Quoridor.Model.Pathfinding;
-using Quoridor.Model.Util;
 
 namespace AI;
 
-public class MinimaxAi
+public class MinimaxAi : IQuoridorAi
 {
-    private readonly QuoridorModel _model;
-    private readonly PlayerNumber _botPlayerNumber;
     private int _maxSearchDepth;
     private static readonly IPathFinder PathFinder = new DijkstraPathfinder();
 
-    public MinimaxAi(QuoridorModel model, PlayerNumber botPlayerNumber, int maxSearchDepth)
+    public MinimaxAi(int maxSearchDepth)
     {
-        _model = model;
-        _botPlayerNumber = botPlayerNumber;
-        _model.GameStartedEvent += HandleGameStarted;
-        _model.PlayerDidSomethingEvent += HandleMoveWasMade;
         _maxSearchDepth = maxSearchDepth;
     }
 
-    private void HandleGameStarted(Field _)
+    public PlayerAction ProvideNextMove(PlayerNumber playerMakingMove, Field currentField)
     {
-        if (_botPlayerNumber is PlayerNumber.First)
-            MakeMove();
-    }
-    private void HandleMoveWasMade(PlayerAction action, Field _)
-    {
-        if (action.ActorNumber == _botPlayerNumber)
-            return;
-        MakeMove();
-    }
-
-    private void MakeMove()
-    {
-        var action = ChooseOptimalAction(_model.Field, _botPlayerNumber, _maxSearchDepth);
-        Option<Error> actionResult = MakeAction(action);
-        if (actionResult.HasValue)
-            throw new Exception(actionResult.Get().Message);
-    }
-
-    private Option<Error> MakeAction(PlayerAction action)
-    {
-        PlayerNumber actorNumber = action.ActorNumber;
-        return action switch
-        {
-            MovePlayer movePlayer => _model.MovePlayer(actorNumber, movePlayer.NewPosition),
-            JumpPlayer jumpPlayer => _model.MovePlayer(actorNumber, jumpPlayer.NewPosition),
-            PlaceWall placeWall => _model.PlaceWall(actorNumber, placeWall.NewWall),
-            _ => throw new ArgumentOutOfRangeException(nameof(action), action, null)
-        };
-    }
-
-    public static PlayerAction ChooseOptimalAction(Field field, PlayerNumber playerNumber, int maxSearchDepth=0)
-    {
-        Player player = field.GetPlayer(playerNumber);
-        List<PlayerAction> possibleActions = GetAvailableActions(playerNumber, field);
+        Player player = currentField.GetPlayer(playerMakingMove);
+        List<PlayerAction> possibleActions = GetAvailableActions(playerMakingMove, currentField);
         PlayerAction bestAction = possibleActions[0];
         int bestScore = int.MinValue;
         foreach (var action in possibleActions)
         {
             Point previousPlayerPosition = player.Position;
-            ApplyAction(action, field);
-            int score = Minimax(field, playerNumber, maxSearchDepth);
+            ApplyAction(action, currentField);
+            int score = Minimax(currentField, playerMakingMove, _maxSearchDepth);
             if (score > bestScore)
             {
                 bestScore = score;
                 bestAction = action;
             }
-            RewertAction(action, previousPlayerPosition, field);
+            RewertAction(action, previousPlayerPosition, currentField);
         }
         return bestAction;
     }

@@ -228,7 +228,7 @@ public class QuoridorModel
         return result;
     }
 
-    private static bool IsWallPlaceable(Wall wall, Field field)
+    public static bool IsWallPlaceable(Wall wall, Field field)
     {
         Result<Error> placementResult = field.PlaceWall(wall);
         bool isPlaceable = placementResult.IsOk && BothPlayersHavePathToWin(field);

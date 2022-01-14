@@ -1,5 +1,6 @@
-﻿using Quoridor.Model.Entities;
+﻿using AI;
+using Quoridor.Model.Entities;
 
-Field field = new Field(new Player(PlayerNumber.First), new Player(PlayerNumber.Second));
-
-Console.WriteLine();
+Field field = new Field();
+var ai = new MinimaxAi(0);
+Console.WriteLine(ai.ProvideNextMove(PlayerNumber.First, field));

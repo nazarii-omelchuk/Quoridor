@@ -17,5 +17,6 @@ else
 var model = new QuoridorModel();
 var controller = new Controller(model, botPlayerNumber);
 const int maxSearchDepth = 0;
-var ai = new MinimaxAi(model, botPlayerNumber, maxSearchDepth);
+var bot = new QuoridorBot(botPlayerNumber, new MinimaxAi(maxSearchDepth));
+bot.AttachToModel(model);
 controller.Start();

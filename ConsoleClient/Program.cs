@@ -38,7 +38,9 @@ else if (userInput is "bot")
      PlayerNumber playerNumber = input is "first" ? PlayerNumber.First : PlayerNumber.Second;
      var controller = new Controller(model, isInSinglePlayerMode:true, playerNumber);
      var view = controller.View;
-     DumbAi aI = new DumbAi(playerNumber.Opposite(), model);
+     const int maxSearchDepth = 0;
+     QuoridorBot bot = new QuoridorBot(playerNumber, new MinimaxAi(maxSearchDepth));
+     bot.AttachToModel(model);
      model.StartNewGame();
      view.Start();
 }
