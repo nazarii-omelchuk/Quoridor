@@ -59,7 +59,7 @@ public class MinimaxAi
         {
             Point previousPlayerPosition = player.Position;
             ApplyAction(action, field);
-            int score = Minimax(field, _botPlayerNumber, MaxSearchDepth);
+            int score = Minimax(field, playerNumber, maxSearchDepth);
             if (score > bestScore)
             {
                 bestScore = score;
