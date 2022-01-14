@@ -250,4 +250,16 @@ public class QuoridorModel
             return  pathFinder.PathToAnyExists(start: playerPosition, destinations: winPositions, field);
         }
     }
+
+    public Option<Error> ApplyAction(PlayerAction action)
+    {
+        PlayerNumber actorNumber = action.ActorNumber;
+        return action switch
+        {
+            MovePlayer movePlayer => MovePlayer(actorNumber, movePlayer.NewPosition),
+            JumpPlayer jumpPlayer => JumpPlayer(actorNumber, jumpPlayer.NewPosition),
+            PlaceWall placeWall => PlaceWall(actorNumber, placeWall.NewWall),
+            _ => throw new ArgumentOutOfRangeException(nameof(action), action, null)
+        };
+    }
 }
