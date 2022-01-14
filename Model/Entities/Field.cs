@@ -15,6 +15,12 @@ public class Field
     private readonly List<Wall> _walls = new();
     private readonly FieldCell[,] _cells;
 
+    public Field() :
+        this(new Player(PlayerNumber.First), new Player(PlayerNumber.Second))
+    {
+
+    }
+
     public Field(Player player1, Player player2)
     {
         Player1 = player1;
