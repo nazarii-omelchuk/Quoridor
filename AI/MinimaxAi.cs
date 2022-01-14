@@ -9,15 +9,16 @@ public class MinimaxAi
 {
     private readonly QuoridorModel _model;
     private readonly PlayerNumber _botPlayerNumber;
-    private const int MaxSearchDepth = 10;
+    private int _maxSearchDepth;
     private readonly IPathFinder _pathFinder = new DijkstraPathfinder();
 
-    public MinimaxAi(QuoridorModel model, PlayerNumber botPlayerNumber)
+    public MinimaxAi(QuoridorModel model, PlayerNumber botPlayerNumber, int maxSearchDepth)
     {
         _model = model;
         _botPlayerNumber = botPlayerNumber;
         _model.GameStartedEvent += HandleGameStarted;
         _model.PlayerDidSomethingEvent += HandleMoveWasMade;
+        _maxSearchDepth = maxSearchDepth;
     }
 
     private void HandleGameStarted(Field _)
