@@ -70,7 +70,7 @@ public class MinimaxAi
         return bestAction;
     }
 
-    private int Minimax(Field field, PlayerNumber botPlayerNumber, int maxDepth)
+    private static int Minimax(Field field, PlayerNumber botPlayerNumber, int maxDepth)
     {
         return RecursiveMinimax(field, botPlayerNumber, 0);
 
@@ -106,16 +106,16 @@ public class MinimaxAi
         }
     }
 
-    private int Sev(Field field)
+    private static int Sev(Field field)
     {
-        int minPathToVictoryForPlayer1 = _pathFinder.FindShortestPathToAny(
+        int minPathToVictoryForPlayer1 = PathFinder.FindShortestPathToAny(
             field.Player1.Position, QuoridorModel.Player1WinPositions, field).Get();
-        int minPathToVictoryForPlayer2 = _pathFinder.FindShortestPathToAny(
+        int minPathToVictoryForPlayer2 = PathFinder.FindShortestPathToAny(
             field.Player2.Position, QuoridorModel.Player2WinPositions, field).Get();
         return minPathToVictoryForPlayer2 - minPathToVictoryForPlayer1;
     }
 
-    private List<PlayerAction> GetAvailableActions(PlayerNumber playerNumber, Field field)
+    private static List<PlayerAction> GetAvailableActions(PlayerNumber playerNumber, Field field)
     {
         IEnumerable<PlayerAction> movePlayerActions = QuoridorModel
             .CalculateAvailableMovePositions(playerNumber, field)
@@ -128,7 +128,7 @@ public class MinimaxAi
         {
             placeWallActions = QuoridorModel
                     .CalculateAvailableWallPlacements(field)
-                    .Select(wall => new PlaceWall(_botPlayerNumber, wall));
+                    .Select(wall => new PlaceWall(playerNumber, wall));
         }
         else
         {
