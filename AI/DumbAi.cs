@@ -10,13 +10,11 @@ public class DumbAi : IQuoridorAi
 
     public PlayerAction ProvideNextMove(PlayerNumber playerMakingMove, Field currentField)
     {
-        const int GenMoveNumber = 0;
-        const int genWallNumber = 1;
-        int randomNumber = _random.Next(0, 2);
-        if (randomNumber is genWallNumber && currentField.GetPlayer(playerMakingMove).HasWalls)
+        bool generateWall = _random.NextBool();
+        if (generateWall && currentField.GetPlayer(playerMakingMove).HasWalls)
         {
             Wall wall;
-            bool isWallPlaceable = false;
+            bool isWallPlaceable;
             do
             {
                 int x = _random.Next(0, Field.Width);
