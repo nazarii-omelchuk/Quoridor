@@ -72,8 +72,9 @@ public class MinimaxAi
 
     private int Minimax(Field field, PlayerNumber botPlayerNumber, int maxDepth)
     {
-        return recursiveMinimax(field, botPlayerNumber, 0);
-        int recursiveMinimax(Field field, PlayerNumber playerNumber, int depth)
+        return RecursiveMinimax(field, botPlayerNumber, 0);
+
+        int RecursiveMinimax(Field field, PlayerNumber playerNumber, int depth)
         {
             var player = field.GetPlayer(playerNumber);
             if (depth == maxDepth || QuoridorModel.IsOnWinPosition(player))
@@ -86,7 +87,7 @@ public class MinimaxAi
                 {
                     Point lastPlayerPosition = field.GetPlayer(playerNumber).Position;
                     ApplyAction(action, field);
-                    result = Math.Max(result, recursiveMinimax(field, playerNumber.Opposite(), depth + 1));
+                    result = Math.Max(result, RecursiveMinimax(field, playerNumber.Opposite(), depth + 1));
                     RewertAction(action, lastPlayerPosition, field);
                 }
             }
@@ -97,7 +98,7 @@ public class MinimaxAi
                 {
                     Point lastPlayerPosition = field.GetPlayer(playerNumber).Position;
                     ApplyAction(action, field);
-                    result = Math.Min(result, recursiveMinimax(field, playerNumber.Opposite(), depth + 1));
+                    result = Math.Min(result, RecursiveMinimax(field, playerNumber.Opposite(), depth + 1));
                     RewertAction(action, lastPlayerPosition, field);
                 }
             }
