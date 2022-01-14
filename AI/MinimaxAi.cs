@@ -10,7 +10,7 @@ public class MinimaxAi
     private readonly QuoridorModel _model;
     private readonly PlayerNumber _botPlayerNumber;
     private int _maxSearchDepth;
-    private readonly IPathFinder _pathFinder = new DijkstraPathfinder();
+    private static readonly IPathFinder PathFinder = new DijkstraPathfinder();
 
     public MinimaxAi(QuoridorModel model, PlayerNumber botPlayerNumber, int maxSearchDepth)
     {
