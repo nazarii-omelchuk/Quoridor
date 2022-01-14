@@ -131,4 +131,14 @@ public static class Convertor
             return new PlaceWall(actor, wall.Get());
         }
     }
+
+    public static string PlayerActionToString(PlayerAction action)
+    {
+        return action switch
+        {
+            MovePlayer movePlayer => $"move {CellPositionToString(movePlayer.NewPosition)}",
+            JumpPlayer jumpPlayer => $"jump {CellPositionToString(jumpPlayer.NewPosition)}",
+            PlaceWall placeWall => $"wall {WallToString(placeWall.NewWall)}"
+        };
+    }
 }
