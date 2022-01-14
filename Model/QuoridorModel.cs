@@ -206,20 +206,24 @@ public class QuoridorModel
         EndGame();
     }
 
+
+    private static readonly List<Point> AllWallPoints = (
+        from x in Enumerable.Range(0, Field.Height - 1)
+        from y in Enumerable.Range(0, Field.Width - 1)
+        select new Point(x, y)).ToList();
+
+    private static readonly List<Wall> AllWalls =
+        (from point in AllWallPoints
+            from orientation in new[] {Orientation.Horizontal, Orientation.Vertical}
+            select new Wall(orientation, point)).ToList();
+
     public static List<Wall> CalculateAvailableWallPlacements(Field field)
     {
         var result = new List<Wall>();
-        foreach (var y in Enumerable.Range(0, 8))
+        foreach (var wall in AllWalls)
         {
-            foreach (var x in Enumerable.Range(0, 8))
-            {
-                var wallHorizontal = new Wall(Orientation.Horizontal, (x, y));
-                var wallVertical = new Wall(Orientation.Vertical, (x, y));
-                if (IsWallPlaceable(wallHorizontal, field))
-                    result.Add(wallHorizontal);
-                if (IsWallPlaceable(wallVertical, field))
-                    result.Add(wallVertical);
-            }
+            if (IsWallPlaceable(wall, field))
+                result.Add(wall);
         }
         return result;
     }
