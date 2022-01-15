@@ -22,14 +22,13 @@ public class AStarPathfinder : IPathFinder
     }
 
     private readonly AStarCell[,] _aStarCells = new AStarCell[Field.Height, Field.Width];
-
     public AStarPathfinder()
     {
         CreateCells();
 
         void CreateCells()
         {
-            foreach (var (x, y) in Field.GetCellsCoordinates())
+            foreach (var (x, y) in Field.CellsCoordinates)
             {
                 _aStarCells[y, x] = new AStarCell(Infinity, Infinity);
             }
@@ -112,7 +111,7 @@ public class AStarPathfinder : IPathFinder
 
     private void ResetAStarCellValues()
     {
-        foreach (var (x, y) in Field.GetCellsCoordinates())
+        foreach (var (x, y) in Field.CellsCoordinates)
         {
             var cell = _aStarCells[y, x];
             cell.DistanceFromStart = Infinity;

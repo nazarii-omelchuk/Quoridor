@@ -60,7 +60,7 @@ public class DijkstraPathfinder : IPathFinder
 
     private void ResetDistances()
     {
-        foreach (var (x, y) in Field.GetCellsCoordinates())
+        foreach (var (x, y) in Field.CellsCoordinates)
         {
             _distancesFromStart[y, x] = Infinity;
         }

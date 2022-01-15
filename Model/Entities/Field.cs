@@ -31,7 +31,7 @@ public class Field
     private FieldCell[,] GenerateCells()
     {
         var cells = new FieldCell[Height, Width];
-        foreach (var position in GetCellsCoordinates())
+        foreach (var position in CellsCoordinates)
         {
             cells[position.Y, position.X] = new FieldCell(position);
         }
@@ -71,10 +71,10 @@ public class Field
         return cells;
     }
 
-    public static IEnumerable<Point> GetCellsCoordinates() =>
+    public static List<Point> CellsCoordinates = (
         from x in Enumerable.Range(0, Height)
         from y in Enumerable.Range(0, Width)
-        select new Point(x, y);
+        select new Point(x, y)).ToList();
 
     //TODO think if i need check for coordinates correctness
     public FieldCell CellAt(Point coordinates) =>
