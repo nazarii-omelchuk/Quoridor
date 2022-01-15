@@ -4,26 +4,25 @@ using BenchmarkDotNet.Running;
 using Quoridor.Model.Entities;
 using Quoridor.Model.Pathfinding;
 
-var summary = BenchmarkRunner.Run<Benchmark>();
+var summary = BenchmarkRunner.Run<PathfindingBenchmarks>();
 
-// var ai = new MinimaxAi(new AStarPathfinder(), 0);
-// ai.ProvideNextMove(PlayerNumber.First, new Field());
-
-public class Benchmark
+[MemoryDiagnoser]
+public class PathfindingBenchmarks
 {
     private Field _field = new Field();
+    private const int MaxDepth = 1;
     
-    [Benchmark]
-    public void CalculateMoveDijkstar()
-    {
-        var ai = new MinimaxAi(new DijkstraPathfinder(), 0);
-        ai.ProvideNextMove(PlayerNumber.First, _field);
-    }
+    // [Benchmark]
+    // public void CalculateMoveDijkstar()
+    // {
+    //     var ai = new MinimaxAi(new DijkstraPathfinder(), 0);
+    //     ai.ProvideNextMove(PlayerNumber.First, _field);
+    // }
     
     [Benchmark]
     public void CalculateMoveAStar()
     {
-        var ai = new MinimaxAi(new AStarPathfinder(), 0);
+        var ai = new MinimaxAi(new AStarPathfinder(), MaxDepth);
         ai.ProvideNextMove(PlayerNumber.First, _field);
     }
 }
