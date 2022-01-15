@@ -27,10 +27,10 @@ public class QuoridorModel
     private bool _gameIsGoing = false;
     private readonly IPathFinder _pathfinder;
 
-    public Action<Field> GameStartedEvent;
-    public Action GameEndedEvent;
-    public Action<PlayerNumber> PlayerWonEvent;
-    public Action<PlayerAction, Field> PlayerDidSomethingEvent;
+    public Action<Field>? GameStartedEvent;
+    public Action? GameEndedEvent;
+    public Action<PlayerNumber>? PlayerWonEvent;
+    public Action<PlayerAction, Field>? PlayerDidSomethingEvent;
 
     public static readonly HashSet<Point> Player1WinPositions = new()
     {
@@ -56,14 +56,14 @@ public class QuoridorModel
         Field = new Field(Player1, Player2);
         CurrentPlayer = PlayerNumber.First;
         _gameIsGoing = true;
-        GameStartedEvent.Invoke(Field);
+        GameStartedEvent?.Invoke(Field);
     }
 
     public void EndGame()
     {
         if (!_gameIsGoing) return;
         _gameIsGoing = false;
-        GameEndedEvent.Invoke();
+        GameEndedEvent?.Invoke();
     }
 
     public Option<Error> MovePlayer(PlayerNumber playerNumber, Point newPosition)
@@ -79,7 +79,7 @@ public class QuoridorModel
             return moveResult.GetErrorValue();
 
         CurrentPlayer = CurrentPlayer.Opposite();
-        PlayerDidSomethingEvent.Invoke(new MovePlayer(playerNumber, newPosition), Field);
+        PlayerDidSomethingEvent?.Invoke(new MovePlayer(playerNumber, newPosition), Field);
         if (IsOnWinPosition(Field.GetPlayer(playerNumber)))
             HandlePlayerWin(winner: playerNumber);
 
@@ -111,7 +111,7 @@ public class QuoridorModel
             return jumpResult.GetErrorValue();
 
         CurrentPlayer = CurrentPlayer.Opposite();
-        PlayerDidSomethingEvent.Invoke(new JumpPlayer(playerNumber, newPosition), Field);
+        PlayerDidSomethingEvent?.Invoke(new JumpPlayer(playerNumber, newPosition), Field);
         if (IsOnWinPosition(Field.GetPlayer(playerNumber)))
             HandlePlayerWin(winner:playerNumber);
         
@@ -191,7 +191,7 @@ public class QuoridorModel
 
         CurrentPlayer = CurrentPlayer.Opposite();
         player.DecreaseWallAmount();
-        PlayerDidSomethingEvent.Invoke(new PlaceWall(placingPlayerNumber, newWall), Field);
+        PlayerDidSomethingEvent?.Invoke(new PlaceWall(placingPlayerNumber, newWall), Field);
         return Option<Error>.None;
     }
 
@@ -205,7 +205,7 @@ public class QuoridorModel
 
     private void HandlePlayerWin(PlayerNumber winner)
     {
-        PlayerWonEvent.Invoke(winner);
+        PlayerWonEvent?.Invoke(winner);
         EndGame();
     }
 
