@@ -232,6 +232,7 @@ public class QuoridorModel
     }
 
 
+    //TODO move main logic to field
     public bool IsWallPlaceable(Wall wall, Field field)
     {
         Result<Error> placementResult = field.PlaceWall(wall);
