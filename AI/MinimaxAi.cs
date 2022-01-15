@@ -4,20 +4,16 @@ using Quoridor.Model.Pathfinding;
 
 namespace AI;
 
-public class MinimaxAi : IQuoridorAi
+public class MinimaxAi : AbstractMiniMax
 {
-    private int _maxSearchDepth;
-    private readonly IPathFinder _pathfinder;
-    private readonly QuoridorModel GameModel;
+    private readonly int _maxSearchDepth;
 
-    public MinimaxAi(IPathFinder pathfinder, int maxSearchDepth)
+    public MinimaxAi(IPathFinder pathfinder, int maxSearchDepth) : base(pathfinder)
     {
-        _pathfinder = pathfinder;
         _maxSearchDepth = maxSearchDepth;
-        GameModel = new QuoridorModel(pathfinder);
     }
 
-    public PlayerAction ProvideNextMove(PlayerNumber playerMakingMove, Field currentField)
+    public override PlayerAction ProvideNextMove(PlayerNumber playerMakingMove, Field currentField)
     {
         Player player = currentField.GetPlayer(playerMakingMove);
         List<PlayerAction> possibleActions = GetAvailableActions(playerMakingMove, currentField);
@@ -50,7 +46,7 @@ public class MinimaxAi : IQuoridorAi
             int result;
             if (playerNumber is PlayerNumber.First)
             {
-                result = int.MinValue;
+                result = NegativeInfinity;
                 foreach (var action in GetAvailableActions(playerNumber, field))
                 {
                     Point lastPlayerPosition = field.GetPlayer(playerNumber).Position;
@@ -61,7 +57,7 @@ public class MinimaxAi : IQuoridorAi
             }
             else
             {
-                result = int.MaxValue;
+                result = Infinity;
                 foreach (var action in GetAvailableActions(playerNumber, field))
                 {
                     Point lastPlayerPosition = field.GetPlayer(playerNumber).Position;
@@ -71,79 +67,6 @@ public class MinimaxAi : IQuoridorAi
                 }
             }
             return result;
-        }
-    }
-
-    private int Sev(Field field)
-    {
-        int minPathToVictoryForPlayer1 = _pathfinder.FindShortestPathToAny(
-            field.Player1.Position, QuoridorModel.Player1WinPositions, field).Get();
-        int minPathToVictoryForPlayer2 = _pathfinder.FindShortestPathToAny(
-            field.Player2.Position, QuoridorModel.Player2WinPositions, field).Get();
-        return minPathToVictoryForPlayer2 - minPathToVictoryForPlayer1;
-    }
-
-    private List<PlayerAction> GetAvailableActions(PlayerNumber playerNumber, Field field)
-    {
-        IEnumerable<PlayerAction> movePlayerActions = QuoridorModel
-            .CalculateAvailableMovePositions(playerNumber, field)
-            .Select(point => new MovePlayer(playerNumber, point));
-        IEnumerable<PlayerAction> jumpPlayerActions = QuoridorModel
-            .CalculateAvailableJumpPositions(playerNumber, field)
-            .Select(point => new JumpPlayer(playerNumber, point));
-        IEnumerable<PlayerAction> placeWallActions;
-        if (field.GetPlayer(playerNumber).HasWalls)
-        {
-            placeWallActions = GameModel
-                    .CalculateAvailableWallPlacements(field)
-                    .Select(wall => new PlaceWall(playerNumber, wall));
-        }
-        else
-        {
-            placeWallActions = Enumerable.Empty<PlayerAction>();
-        }
-
-        var result = movePlayerActions.ToList();
-        result.AddRange(jumpPlayerActions);
-        result.AddRange(placeWallActions);
-        return result;
-    }
-
-    private static void ApplyAction(PlayerAction action, Field field)
-    {
-        var actorNumber = action.ActorNumber;
-        switch (action)
-        {
-            case MovePlayer movePlayer:
-                field.MovePlayer(actorNumber, movePlayer.NewPosition);
-                break;
-            case JumpPlayer jumpPlayer:
-                field.MovePlayer(actorNumber, jumpPlayer.NewPosition);
-                break;
-            case PlaceWall placeWall:
-                field.PlaceWall(placeWall.NewWall);
-                break;
-            default:
-                throw new InvalidOperationException();
-        }
-    }
-    
-    private static void RewertAction(PlayerAction action, Point previousPlayerPosition, Field field)
-    {
-        var actorNumber = action.ActorNumber;
-        switch (action)
-        {
-            case MovePlayer:
-                field.MovePlayer(actorNumber, previousPlayerPosition);
-                break;
-            case JumpPlayer:
-                field.MovePlayer(actorNumber, previousPlayerPosition);
-                break;
-            case PlaceWall placeWall:
-                field.RemoveWall(placeWall.NewWall);
-                break;
-            default:
-                throw new InvalidOperationException();
         }
     }
 }
