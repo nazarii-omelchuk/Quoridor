@@ -9,6 +9,8 @@
 
     <ItemGroup>
       <ProjectReference Include="..\AI\AI.csproj" />
+      <ProjectReference Include="..\ConsoleClient\ConsoleClient.csproj" />
+      <ProjectReference Include="..\ConsoleUtil\ConsoleUtil.csproj" />
     </ItemGroup>
 
 </Project>

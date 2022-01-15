@@ -67,7 +67,7 @@ public class View
             Console.WriteLine(information);
     }
 
-    private static string FieldToString(Field field)
+    public static string FieldToString(Field field)
     {
         var middle = new StringBuilder();
         foreach (var y in Enumerable.Range(0, Field.Height - 1))
