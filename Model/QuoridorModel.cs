@@ -235,8 +235,10 @@ public class QuoridorModel
     public bool IsWallPlaceable(Wall wall, Field field)
     {
         Result<Error> placementResult = field.PlaceWall(wall);
+        bool wasPlaced = placementResult.IsOk;
         bool isPlaceable = placementResult.IsOk && BothPlayersHavePathToWin(field);
-        field.RemoveWall(wall);
+        if (wasPlaced)
+            field.RemoveWall(wall);
         return isPlaceable;
     }
 
