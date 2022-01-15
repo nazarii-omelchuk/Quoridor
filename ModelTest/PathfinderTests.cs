@@ -242,4 +242,12 @@ public class PathfinderTests
             return new DijkstraPathfinder();
         }
     }
+
+    private class AStarPathfinderTest : AbstractPathfinderTests
+    {
+       protected override IPathFinder CreatePathFinder()
+       {
+          return new AStarPathfinder();
+       }
+    }
 }
