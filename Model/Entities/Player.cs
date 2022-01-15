@@ -17,20 +17,6 @@ public class Player
         WallAmount = StartWallAmount;
     }
 
-    public Player(PlayerNumber number, int wallAmount)
-    {
-        Number = number;
-        WallAmount = wallAmount;
-        Position = number is PlayerNumber.First ? Player1StartPosition : Player2StartPosition;
-    }
-
-    public Player(PlayerNumber number, int wallAmount, Point position)
-    {
-        Number = number;
-        WallAmount = wallAmount;
-        Position = position;
-    }
-
     public bool HasWalls =>
         WallAmount > 0;
 
