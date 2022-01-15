@@ -121,10 +121,10 @@ public class Field
 
         bool Overlaps(Wall wall1, Wall wall2)
         {
+            if (wall1 == wall2)
+                return true;
             if (wall1.Orientation != wall2.Orientation)
-            {
                 return wall1.Position == wall2.Position;
-            }
 
             if (wall1.Orientation is Orientation.Horizontal)
             {
