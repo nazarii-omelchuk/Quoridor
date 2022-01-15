@@ -29,8 +29,8 @@ public static class Convertor
         // for user numbers start from 1, not 0
         string y = (wall.Position.Y + 1).ToString();
         string orientation = wall.Orientation is Orientation.Horizontal
-            ? "H"
-            : "V";
+            ? "h"
+            : "v";
         return $"{x}{y}{orientation}";
     }
     
