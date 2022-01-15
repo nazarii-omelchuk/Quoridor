@@ -19,10 +19,17 @@ public class PathfindingBenchmarks
     //     ai.ProvideNextMove(PlayerNumber.First, _field);
     // }
     
+    // [Benchmark]
+    // public void CalculateMoveAStar()
+    // {
+    //     var ai = new MinimaxAi(new AStarPathfinder(), MaxDepth);
+    //     ai.ProvideNextMove(PlayerNumber.First, _field);
+    // }
+    
     [Benchmark]
-    public void CalculateMoveAStar()
+    public void CalculateMoveAStarAlphaBet()
     {
-        var ai = new MinimaxAi(new AStarPathfinder(), MaxDepth);
+        var ai = new MinimaxWithAlphaBetAi(new AStarPathfinder(), MaxDepth);
         ai.ProvideNextMove(PlayerNumber.First, _field);
     }
 }
