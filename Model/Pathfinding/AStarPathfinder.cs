@@ -38,39 +38,12 @@ public class AStarPathfinder : IPathFinder
 
     public bool PathToAnyExists(Point start, HashSet<Point> destinations, Field field)
     {
-        throw new NotImplementedException();
+        return FindShortestPathToAny(start, destinations, field).HasValue;
     }
 
     public Option<int> FindShortestPathLenght(Point start, Point destination, Field field)
     {
-        ResetAStarCellValues();
-        var unvisitedCells = new PriorityQueue<FieldCell, Distance>();
-        var visitedCells = new HashSet<FieldCell>();
-        var startCell = field.CellAt(start);
-        var startAStarCell = AStarCellAt(startCell.Coordinates);
-        startAStarCell.DistanceFromStart = 0;
-        startAStarCell.HeuristicDistanceToEnd = HeuristicDistanceToEnd(startCell.Coordinates, destination);
-        unvisitedCells.Enqueue(startCell, 0);
-        FieldCell cell;
-        while (unvisitedCells.TryDequeue(out cell, out _))
-        {
-            visitedCells.Add(cell);
-            if (cell.Coordinates == destination)
-                return DistanceTo(cell.Coordinates);
-            foreach (var neighbour in cell.AccessibleNeighbours)
-            {
-                AStarCell neighbourCell = AStarCellAt(neighbour.Coordinates);
-                int distanceFromStart = DistanceTo(cell) + 1;
-                if (distanceFromStart < neighbourCell.DistanceFromStart)
-                {
-                    neighbourCell.DistanceFromStart = distanceFromStart;
-                    neighbourCell.HeuristicDistanceToEnd = HeuristicDistanceToEnd(neighbour.Coordinates, destination);
-                    if (!visitedCells.Contains(neighbour))
-                        unvisitedCells.Enqueue(neighbour, neighbourCell.Distance);
-                }
-            }
-        }
-        return Option<int>.None;
+        return FindShortestPathToAny(start, new HashSet<Point>{destination}, field);
     }
 
     private int DistanceTo(FieldCell cell) =>
@@ -83,14 +56,42 @@ public class AStarPathfinder : IPathFinder
         _aStarCells[coordinates.Y, coordinates.X];
 
 
-    private int HeuristicDistanceToEnd(Point from, Point to)
-    {
-        return Math.Abs(from.X - to.X) + Math.Abs(from.Y - to.Y);
-    }
-
     public Option<int> FindShortestPathToAny(Point start, HashSet<Point> destinations, Field field)
     {
-        throw new NotImplementedException();
+        ResetAStarCellValues();
+        var unvisitedCells = new PriorityQueue<FieldCell, Distance>();
+        var visitedCells = new HashSet<FieldCell>();
+        var startCell = field.CellAt(start);
+        var startAStarCell = AStarCellAt(startCell.Coordinates);
+        startAStarCell.DistanceFromStart = 0;
+        startAStarCell.HeuristicDistanceToEnd = HeuristicDistanceToEnd(startCell.Coordinates, destinations);
+        unvisitedCells.Enqueue(startCell, 0);
+        FieldCell cell;
+        while (unvisitedCells.TryDequeue(out cell, out _))
+        {
+            visitedCells.Add(cell);
+            if (destinations.Contains(cell.Coordinates))
+                return DistanceTo(cell.Coordinates);
+            foreach (var neighbour in cell.AccessibleNeighbours)
+            {
+                AStarCell neighbourCell = AStarCellAt(neighbour.Coordinates);
+                int distanceFromStart = DistanceTo(cell) + 1;
+                if (distanceFromStart < neighbourCell.DistanceFromStart)
+                {
+                    neighbourCell.DistanceFromStart = distanceFromStart;
+                    neighbourCell.HeuristicDistanceToEnd = HeuristicDistanceToEnd(neighbour.Coordinates, destinations);
+                    if (!visitedCells.Contains(neighbour))
+                        unvisitedCells.Enqueue(neighbour, neighbourCell.Distance);
+                }
+            }
+        }
+        return Option<int>.None;
+
+        int HeuristicDistanceToEnd(Point from, HashSet<Point> destination) =>
+            destination.Select(to => Distance(from, to)).Min();
+
+        int Distance(Point from, Point to) =>
+            Math.Abs(from.X - to.X) + Math.Abs(from.Y - to.Y);
     }
 
     private void ResetAStarCellValues()
