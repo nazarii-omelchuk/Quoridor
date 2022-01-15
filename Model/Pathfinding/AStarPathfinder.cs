@@ -87,8 +87,24 @@ public class AStarPathfinder : IPathFinder
         }
         return Option<int>.None;
 
-        int HeuristicDistanceToEnd(Point from, HashSet<Point> destination) =>
-            destination.Select(to => Distance(from, to)).Min();
+        // Min search is not using linq because such way is faster(
+        int HeuristicDistanceToEnd(Point from, HashSet<Point> destinations)
+        {
+            if (!destinations.Any())
+                throw new ArgumentException("No destinations provided");
+
+            int minDistance = Infinity;
+            foreach (var destination in destinations)
+            {
+                int distance = Distance(from, destination);
+                if (distance < minDistance)
+                {
+                    minDistance = distance;
+                }
+            }
+
+            return minDistance;
+        }
 
         int Distance(Point from, Point to) =>
             Math.Abs(from.X - to.X) + Math.Abs(from.Y - to.Y);
