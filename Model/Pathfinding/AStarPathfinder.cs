@@ -57,6 +57,8 @@ public class AStarPathfinder : IPathFinder
 
     public Option<int> FindShortestPathToAny(Point start, HashSet<Point> destinations, Field field)
     {
+        if (!destinations.Any())
+            throw new ArgumentException("No destinations provided");
         ResetAStarCellValues();
         var unvisitedCells = new PriorityQueue<FieldCell, Distance>();
         var visitedCells = new HashSet<FieldCell>();
@@ -89,9 +91,6 @@ public class AStarPathfinder : IPathFinder
         // Min search is not using linq because such way is faster(
         int HeuristicDistanceToEnd(Point from, HashSet<Point> destinations)
         {
-            if (!destinations.Any())
-                throw new ArgumentException("No destinations provided");
-
             int minDistance = Infinity;
             foreach (var destination in destinations)
             {
