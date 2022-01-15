@@ -1,5 +1,6 @@
 ﻿using Quoridor.Model;
 using Quoridor.Model.Entities;
+using Quoridor.Model.Pathfinding;
 using Quoridor.Model.Util;
 
 namespace AI;
@@ -7,6 +8,12 @@ namespace AI;
 public class DumbAi : IQuoridorAi
 {
     private Random _random = new();
+    private readonly QuoridorModel GameModel;
+
+    public DumbAi(IPathFinder pathfinder)
+    {
+        GameModel = new QuoridorModel(pathfinder);
+    }
 
     public PlayerAction ProvideNextMove(PlayerNumber playerMakingMove, Field currentField)
     {
@@ -18,7 +25,7 @@ public class DumbAi : IQuoridorAi
             do
             {
                 wall = GenRandomWall();
-                isWallPlaceable = QuoridorModel.IsWallPlaceable(wall, currentField);
+                isWallPlaceable = GameModel.IsWallPlaceable(wall, currentField);
             } while (!isWallPlaceable);
 
             return new PlaceWall(playerMakingMove, wall);

@@ -2,6 +2,7 @@
 using ConsoleClient;
 using Quoridor.Model;
 using Quoridor.Model.Entities;
+using Quoridor.Model.Pathfinding;
 
 Console.Clear();
 
@@ -16,7 +17,7 @@ while ((userInput = Console.ReadLine()) is not ("player" or "bot"))
      if (userInput is null) break;
      Console.WriteLine("Enter 'bot' or 'player'");
 }
-var model = new QuoridorModel();
+var model = new QuoridorModel(new AStarPathfinder());
 
 if (userInput is "player")
 {
@@ -39,7 +40,7 @@ else if (userInput is "bot")
      var controller = new Controller(model, isInSinglePlayerMode:true, playerNumber);
      var view = controller.View;
      const int maxSearchDepth = 0;
-     QuoridorBot bot = new QuoridorBot(playerNumber.Opposite(), new DumbAi());
+     QuoridorBot bot = new QuoridorBot(playerNumber.Opposite(), new DumbAi(new AStarPathfinder()));
      bot.AttachToModel(model);
      model.StartNewGame();
      view.Start();

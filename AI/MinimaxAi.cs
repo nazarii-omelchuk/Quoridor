@@ -7,11 +7,14 @@ namespace AI;
 public class MinimaxAi : IQuoridorAi
 {
     private int _maxSearchDepth;
-    private static readonly IPathFinder PathFinder = new DijkstraPathfinder();
+    private readonly IPathFinder _pathfinder;
+    private readonly QuoridorModel GameModel;
 
-    public MinimaxAi(int maxSearchDepth)
+    public MinimaxAi(IPathFinder pathfinder, int maxSearchDepth)
     {
+        _pathfinder = pathfinder;
         _maxSearchDepth = maxSearchDepth;
+        GameModel = new QuoridorModel(pathfinder);
     }
 
     public PlayerAction ProvideNextMove(PlayerNumber playerMakingMove, Field currentField)
@@ -35,7 +38,7 @@ public class MinimaxAi : IQuoridorAi
         return bestAction;
     }
 
-    private static int Minimax(Field field, PlayerNumber botPlayerNumber, int maxDepth)
+    private int Minimax(Field field, PlayerNumber botPlayerNumber, int maxDepth)
     {
         return RecursiveMinimax(field, botPlayerNumber, 0);
 
@@ -71,16 +74,16 @@ public class MinimaxAi : IQuoridorAi
         }
     }
 
-    private static int Sev(Field field)
+    private int Sev(Field field)
     {
-        int minPathToVictoryForPlayer1 = PathFinder.FindShortestPathToAny(
+        int minPathToVictoryForPlayer1 = _pathfinder.FindShortestPathToAny(
             field.Player1.Position, QuoridorModel.Player1WinPositions, field).Get();
-        int minPathToVictoryForPlayer2 = PathFinder.FindShortestPathToAny(
+        int minPathToVictoryForPlayer2 = _pathfinder.FindShortestPathToAny(
             field.Player2.Position, QuoridorModel.Player2WinPositions, field).Get();
         return minPathToVictoryForPlayer2 - minPathToVictoryForPlayer1;
     }
 
-    private static List<PlayerAction> GetAvailableActions(PlayerNumber playerNumber, Field field)
+    private List<PlayerAction> GetAvailableActions(PlayerNumber playerNumber, Field field)
     {
         IEnumerable<PlayerAction> movePlayerActions = QuoridorModel
             .CalculateAvailableMovePositions(playerNumber, field)
@@ -91,7 +94,7 @@ public class MinimaxAi : IQuoridorAi
         IEnumerable<PlayerAction> placeWallActions;
         if (field.GetPlayer(playerNumber).HasWalls)
         {
-            placeWallActions = QuoridorModel
+            placeWallActions = GameModel
                     .CalculateAvailableWallPlacements(field)
                     .Select(wall => new PlaceWall(playerNumber, wall));
         }

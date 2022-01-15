@@ -2,6 +2,7 @@
 using ConsoleAi;
 using Quoridor.Model;
 using Quoridor.Model.Entities;
+using Quoridor.Model.Pathfinding;
 
 string? input = Console.ReadLine();
 if (input is null)
@@ -14,9 +15,9 @@ else if (input is "black")
     botPlayerNumber = PlayerNumber.Second;
 else
     throw new InvalidOperationException("Must enter only 'white' or 'black'");
-var model = new QuoridorModel();
+var model = new QuoridorModel(new AStarPathfinder());
 var controller = new Controller(model, botPlayerNumber);
 const int maxSearchDepth = 0;
-var bot = new QuoridorBot(botPlayerNumber, new MinimaxAi(maxSearchDepth));
+var bot = new QuoridorBot(botPlayerNumber, new MinimaxAi(new AStarPathfinder(), maxSearchDepth));
 bot.AttachToModel(model);
 controller.Start();

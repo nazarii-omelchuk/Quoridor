@@ -15,14 +15,17 @@ public class NotThisPlayerTurn : Error
     public NotThisPlayerTurn(PlayerNumber playerNumber) : base($"It is not {playerNumber} turn") { }
 }
 
+//TODO move rules out of model
+// TODO rename pathfinder
+
 public class QuoridorModel
 {
     public Player Player1 { get; private set; }
     public Player Player2 { get; private set; }
     public Field Field { get; private set; }
-    private IPathFinder _pathFinder;
     public PlayerNumber CurrentPlayer { get; private set; }
     private bool _gameIsGoing = false;
+    private readonly IPathFinder _pathfinder;
 
     public Action<Field> GameStartedEvent;
     public Action GameEndedEvent;
@@ -39,8 +42,9 @@ public class QuoridorModel
         (0, 8), (1, 8), (2, 8), (3, 8), (4, 8), (5, 8), (6, 8), (7, 8), (8, 8)
     };
     
-    public QuoridorModel()
+    public QuoridorModel(IPathFinder pathfinder)
     {
+        _pathfinder = pathfinder;
     }
 
     public void StartNewGame()
@@ -50,7 +54,6 @@ public class QuoridorModel
         Player1 = new Player(PlayerNumber.First);
         Player2 = new Player(PlayerNumber.Second);
         Field = new Field(Player1, Player2);
-        _pathFinder = new DijkstraPathfinder();
         CurrentPlayer = PlayerNumber.First;
         _gameIsGoing = true;
         GameStartedEvent.Invoke(Field);
@@ -217,7 +220,7 @@ public class QuoridorModel
             from orientation in new[] {Orientation.Horizontal, Orientation.Vertical}
             select new Wall(orientation, point)).ToList();
 
-    public static List<Wall> CalculateAvailableWallPlacements(Field field)
+    public List<Wall> CalculateAvailableWallPlacements(Field field)
     {
         var result = new List<Wall>();
         foreach (var wall in AllWalls)
@@ -228,7 +231,8 @@ public class QuoridorModel
         return result;
     }
 
-    public static bool IsWallPlaceable(Wall wall, Field field)
+
+    public bool IsWallPlaceable(Wall wall, Field field)
     {
         Result<Error> placementResult = field.PlaceWall(wall);
         bool isPlaceable = placementResult.IsOk && BothPlayersHavePathToWin(field);
@@ -236,7 +240,7 @@ public class QuoridorModel
         return isPlaceable;
     }
 
-    private static bool BothPlayersHavePathToWin(Field field)
+    private bool BothPlayersHavePathToWin(Field field)
     {
         return PlayerHasPathToWin(PlayerNumber.First) && PlayerHasPathToWin(PlayerNumber.Second);
 
@@ -246,8 +250,7 @@ public class QuoridorModel
             var winPositions = playerNumber is PlayerNumber.First
                 ? Player1WinPositions
                 : Player2WinPositions;
-            IPathFinder pathFinder = new DijkstraPathfinder();
-            return  pathFinder.PathToAnyExists(start: playerPosition, destinations: winPositions, field);
+            return  _pathfinder.PathToAnyExists(start: playerPosition, destinations: winPositions, field);
         }
     }
 
