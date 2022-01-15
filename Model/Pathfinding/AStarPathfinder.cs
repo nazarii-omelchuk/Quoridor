@@ -22,6 +22,8 @@ public class AStarPathfinder : IPathFinder
     }
 
     private readonly AStarCell[,] _aStarCells = new AStarCell[Field.Height, Field.Width];
+    private readonly PriorityQueue<FieldCell, Distance> _unvisitedCells = new();
+    private readonly HashSet<FieldCell> _visitedCells = new();
     public AStarPathfinder()
     {
         CreateCells();
@@ -60,17 +62,17 @@ public class AStarPathfinder : IPathFinder
         if (!destinations.Any())
             throw new ArgumentException("No destinations provided");
         ResetAStarCellValues();
-        var unvisitedCells = new PriorityQueue<FieldCell, Distance>();
-        var visitedCells = new HashSet<FieldCell>();
+        _unvisitedCells.Clear();
+        _visitedCells.Clear();
         var startCell = field.CellAt(start);
         var startAStarCell = AStarCellAt(startCell.Coordinates);
         startAStarCell.DistanceFromStart = 0;
         startAStarCell.HeuristicDistanceToEnd = HeuristicDistanceToEnd(startCell.Coordinates, destinations);
-        unvisitedCells.Enqueue(startCell, 0);
+        _unvisitedCells.Enqueue(startCell, 0);
         FieldCell cell;
-        while (unvisitedCells.TryDequeue(out cell, out _))
+        while (_unvisitedCells.TryDequeue(out cell, out _))
         {
-            visitedCells.Add(cell);
+            _visitedCells.Add(cell);
             if (destinations.Contains(cell.Coordinates))
                 return DistanceTo(cell.Coordinates);
             foreach (var neighbour in cell.AccessibleNeighbours)
@@ -81,8 +83,8 @@ public class AStarPathfinder : IPathFinder
                 {
                     neighbourCell.DistanceFromStart = distanceFromStart;
                     neighbourCell.HeuristicDistanceToEnd = HeuristicDistanceToEnd(neighbour.Coordinates, destinations);
-                    if (!visitedCells.Contains(neighbour))
-                        unvisitedCells.Enqueue(neighbour, neighbourCell.Distance);
+                    if (!_visitedCells.Contains(neighbour))
+                        _unvisitedCells.Enqueue(neighbour, neighbourCell.Distance);
                 }
             }
         }
