@@ -5,7 +5,7 @@ using Quoridor.Model.Entities;
 using Quoridor.Model.Pathfinding;
 using Quoridor.Model.Util;
 
-var maxSearchDepth = 1;
+var maxSearchDepth = 2;
 var pathfinder = new AStarPathfinder();
 var ai = new MinimaxAi(pathfinder, maxSearchDepth);
 var model = new QuoridorModel(pathfinder);
