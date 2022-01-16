@@ -83,9 +83,11 @@ public class AStarPathfinder : IPathFinder
                 if (distanceFromStart < neighbourCell.DistanceFromStart)
                 {
                     neighbourCell.DistanceFromStart = distanceFromStart;
-                    neighbourCell.HeuristicDistanceToEnd = HeuristicDistanceToEnd(neighbour.Coordinates, destinations);
                     if (!_visitedCells.Contains(neighbour))
+                    {
+                        neighbourCell.HeuristicDistanceToEnd = HeuristicDistanceToEnd(neighbour.Coordinates, destinations);
                         _unvisitedCells.Enqueue(neighbour, neighbourCell.Distance);
+                    }
                 }
             }
         }
