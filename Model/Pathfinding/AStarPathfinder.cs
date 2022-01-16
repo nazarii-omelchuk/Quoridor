@@ -10,8 +10,8 @@ public class AStarPathfinder : IPathFinder
     private const int Infinity = int.MaxValue;
     private class AStarCell
     {
-        public int DistanceFromStart { get; set; }
-        public int HeuristicDistanceToEnd { get; set; }
+        public int DistanceFromStart;
+        public int HeuristicDistanceToEnd;
         public int Distance => DistanceFromStart + HeuristicDistanceToEnd;
 
         public AStarCell(int distanceFromStart, int heuristicDistanceToEnd)
@@ -24,6 +24,7 @@ public class AStarPathfinder : IPathFinder
     private readonly AStarCell[,] _aStarCells = new AStarCell[Field.Height, Field.Width];
     private readonly PriorityQueue<FieldCell, Distance> _unvisitedCells = new();
     private readonly HashSet<FieldCell> _visitedCells = new();
+
     public AStarPathfinder()
     {
         CreateCells();

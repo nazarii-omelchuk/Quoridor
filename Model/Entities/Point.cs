@@ -1,7 +1,10 @@
 ﻿namespace Quoridor.Model.Entities;
 
-public record struct Point(int X, int Y)
+public readonly record struct Point(int X, int Y)
 {
+    public readonly int X = X;
+    public readonly int Y = Y;
+
     public Point Up() => Shift(0, -1);
     public Point Right() => Shift(1, 0);
     public Point Down() => Shift(0, 1);
