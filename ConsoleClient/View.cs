@@ -33,7 +33,29 @@ public class View
         {
             Option<Error> commandResult = _controller.HandleUserInput(input);
             if (commandResult.HasValue)
-                Redraw(information:commandResult.Get().Message);
+            {
+                Error error = commandResult.Get();
+                Redraw(information:ErrorToString(error));
+
+            }
+        }
+
+        string ErrorToString(Error error)
+        {
+            return error switch
+            {
+                CantMovePlayerToPosition cantMove =>
+                    $"Can't move player to {Convertor.CellPositionToString(cantMove.Position)}",
+                PositionNotOnField positionNotOnField =>
+                    $"{Convertor.CellPositionToString(positionNotOnField.Position)} is not on field",
+                PositionAlreadyTaken positionAlreadyTaken =>
+                    $"{Convertor.CellPositionToString(positionAlreadyTaken.Position)} is already taken by this or other player",
+                InvalidWallPosition invalidWallPosition =>
+                    $"{invalidWallPosition.Wall} is invalid wall position",
+                WallOverlapsWithPlacedWall wallOverlaps =>
+                    $"{wallOverlaps.Wall} overlaps with placed one",
+                _ => error.Message
+            };
         }
     }
 

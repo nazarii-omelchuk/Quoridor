@@ -34,7 +34,7 @@ public class OneOf<V, E>
 
     public E GetSecond()
     {
-        if (_v.IsEmpty)
+        if (_e.IsEmpty)
             throw new InvalidOperationException("Object has only first value");
         return _e.Get();
     }

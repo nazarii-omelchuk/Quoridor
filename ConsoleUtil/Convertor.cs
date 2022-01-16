@@ -96,13 +96,15 @@ public static class Convertor
             return ParseJumpAction(stringCommand, actor);
         if (stringCommand.StartsWith("wall"))
             return ParsePlaceWallAction(stringCommand, actor);
-        return new Error("Action not supported");
+        return new Error("Invalid command");
 
         OneOf<PlayerAction, Error> ParseMoveAction(string command, PlayerNumber actor)
         {
             command = command.Substring("move".Length)
                 .TrimStart()
                 .ToUpper();
+            if (!command.Any())
+                return new Error("No coordinates provided");
             Option<Point> newPosition = StringCellToPoint(command);
             if (newPosition.IsEmpty)
                 return new Error("Incorrect point format");
@@ -114,6 +116,8 @@ public static class Convertor
             command = command.Substring("jump".Length)
                 .TrimStart()
                 .ToUpper();
+            if (!command.Any())
+                return new Error("No coordinates provided");
             Option<Point> newPosition = StringCellToPoint(command);
             if (newPosition.IsEmpty)
                 return new Error("Incorrect point format");
@@ -125,6 +129,8 @@ public static class Convertor
             command = command.Substring("wall".Length)
                 .TrimStart()
                 .ToUpper();
+            if (!command.Any())
+                return new Error("No coordinates provided");
             Option<Wall> wall = StringWallToWall(command);
             if (wall.IsEmpty)
                 return new Error("Incorrect wall format");

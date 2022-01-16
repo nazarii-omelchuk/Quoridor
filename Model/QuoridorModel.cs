@@ -15,6 +15,15 @@ public class NotThisPlayerTurn : Error
     public NotThisPlayerTurn(PlayerNumber playerNumber) : base($"It is not {playerNumber} turn") { }
 }
 
+public class CantMovePlayerToPosition : Error
+{
+    public readonly Point Position;
+    public CantMovePlayerToPosition(Point position) : base($"Can't move player to ${position}")
+    {
+        Position = position;
+    }
+}
+
 //TODO move rules out of model
 // TODO rename pathfinder
 
@@ -73,7 +82,7 @@ public class QuoridorModel
         if (playerNumber != CurrentPlayer)
             return new NotThisPlayerTurn(playerNumber);
         if (!IsValidMove(newPosition))
-            return new Error($"Can't move player to ${newPosition}");
+            return new CantMovePlayerToPosition(newPosition);
         var moveResult = Field.MovePlayer(playerNumber, newPosition);
         if (moveResult.IsError)
             return moveResult.GetErrorValue();
@@ -105,7 +114,7 @@ public class QuoridorModel
         if (playerNumber != CurrentPlayer)
             return new NotThisPlayerTurn(playerNumber);
         if (!IsValidJump(newPosition))
-            return new Error($"Can't move player to ${newPosition}");
+            return new CantMovePlayerToPosition(newPosition);
         var jumpResult = Field.MovePlayer(playerNumber, newPosition);
         if (jumpResult.IsError)
             return jumpResult.GetErrorValue();
@@ -186,7 +195,7 @@ public class QuoridorModel
         if (!BothPlayersHavePathToWin(Field))
         {
             Field.RemoveWall(newWall);
-            return new Error("New wall blocks way for one of player");
+            return new Error("Wall blocks way for one of player");
         }
 
         CurrentPlayer = CurrentPlayer.Opposite();
