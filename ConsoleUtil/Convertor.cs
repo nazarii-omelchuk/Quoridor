@@ -96,7 +96,7 @@ public static class Convertor
             return ParseJumpAction(stringCommand, actor);
         if (stringCommand.StartsWith("wall"))
             return ParsePlaceWallAction(stringCommand, actor);
-        return new Error("Action not supported");
+        return new Error("Invalid command");
 
         OneOf<PlayerAction, Error> ParseMoveAction(string command, PlayerNumber actor)
         {
