@@ -99,16 +99,13 @@ public class AStarPathfinder : IPathFinder
             int minDistance = Infinity;
             foreach (var destination in destinations)
             {
-                int distance = Distance(from, destination);
+                int distance = Distance(from, to:destination);
                 if (distance < minDistance)
-                {
                     minDistance = distance;
-                }
             }
 
             return minDistance;
         }
-
         int Distance(Point from, Point to) =>
             Math.Abs(from.X - to.X) + Math.Abs(from.Y - to.Y);
     }
