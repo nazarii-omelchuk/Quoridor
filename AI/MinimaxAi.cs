@@ -18,17 +18,26 @@ public class MinimaxAi : AbstractMiniMax
         Player player = currentField.GetPlayer(playerMakingMove);
         List<PlayerAction> possibleActions = GetAvailableActions(playerMakingMove, currentField);
         PlayerAction bestAction = possibleActions[0];
-        int bestScore = int.MinValue;
+        int bestScore = playerMakingMove is PlayerNumber.First
+            ? NegativeInfinity
+            : Infinity;
         foreach (var action in possibleActions)
         {
             Point previousPlayerPosition = player.Position;
             ApplyAction(action, currentField);
             int score = Minimax(currentField, playerMakingMove, _maxSearchDepth);
-            if (score > bestScore)
+            switch (playerMakingMove)
             {
-                bestScore = score;
-                bestAction = action;
+                case PlayerNumber.First when score > bestScore:
+                    bestScore = score;
+                    bestAction = action;
+                    break;
+                case PlayerNumber.Second when score < bestScore:
+                    bestScore = score;
+                    bestAction = action;
+                    break;
             }
+
             RewertAction(action, previousPlayerPosition, currentField);
         }
         return bestAction;
