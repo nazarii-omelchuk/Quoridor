@@ -34,9 +34,10 @@ public class MinimaxWithAlphaBetAi : AbstractMiniMax
         return bestAction;
     }
 
+    //TODO fix this
     private int Minimax(Field field, PlayerNumber botPlayerNumber, int maxDepth)
     {
-        return RecursiveMinimax(field, botPlayerNumber, 0, alpha:Infinity, beta:NegativeInfinity);
+        return RecursiveMinimax(field, botPlayerNumber, 0, alpha:NegativeInfinity, beta:Infinity);
 
         int RecursiveMinimax(Field field, PlayerNumber playerNumber, int depth, int alpha, int beta)
         {
