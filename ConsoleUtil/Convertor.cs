@@ -103,6 +103,8 @@ public static class Convertor
             command = command.Substring("move".Length)
                 .TrimStart()
                 .ToUpper();
+            if (!command.Any())
+                return new Error("No coordinates provided");
             Option<Point> newPosition = StringCellToPoint(command);
             if (newPosition.IsEmpty)
                 return new Error("Incorrect point format");
@@ -114,6 +116,8 @@ public static class Convertor
             command = command.Substring("jump".Length)
                 .TrimStart()
                 .ToUpper();
+            if (!command.Any())
+                return new Error("No coordinates provided");
             Option<Point> newPosition = StringCellToPoint(command);
             if (newPosition.IsEmpty)
                 return new Error("Incorrect point format");
@@ -125,6 +129,8 @@ public static class Convertor
             command = command.Substring("wall".Length)
                 .TrimStart()
                 .ToUpper();
+            if (!command.Any())
+                return new Error("No coordinates provided");
             Option<Wall> wall = StringWallToWall(command);
             if (wall.IsEmpty)
                 return new Error("Incorrect wall format");

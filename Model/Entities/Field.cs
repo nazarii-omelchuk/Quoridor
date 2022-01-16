@@ -3,6 +3,44 @@ using Quoridor.Model.Util;
 
 namespace Quoridor.Model.Entities;
 
+
+public class PositionNotOnField : Error
+{
+    public readonly Point Position;
+    public PositionNotOnField(Point position) : base($"{position} is not on field")
+    {
+        Position = position;
+    }
+}
+
+public class PositionAlreadyTaken : Error
+{
+    public readonly Point Position;
+    public PositionAlreadyTaken(Point position) : base($"{position} is already taken by this or other player")
+    {
+        Position = position;
+    }
+}
+
+public class InvalidWallPosition : Error
+{
+    public readonly Wall Wall;
+    public InvalidWallPosition(Wall wall) : base($"{wall} is invalid wall position")
+    {
+        Wall = wall;
+    }
+}
+
+public class WallOverlapsWithPlacedWall : Error
+{
+    public readonly Wall Wall;
+    public WallOverlapsWithPlacedWall(Wall wall) : base($"{wall} overlaps with placed one")
+    {
+        Wall = wall;
+    }
+}
+
+
 public class Field
 {
     public const int Height = 9;
@@ -87,10 +125,10 @@ public class Field
     public Result<Error> MovePlayer(PlayerNumber playerNumber, Point newPosition)
     {
         if (!IsOnField(newPosition))
-            return new Error($"{newPosition} is incorrect player position");
+            return new PositionNotOnField(newPosition);
         Player player = GetPlayer(playerNumber);
         if (IsPointTaken(newPosition))
-            return new Error($"Point {newPosition} is already taken by this or other player");
+            return new PositionAlreadyTaken(newPosition);
         player.Position = newPosition;
         return new Ok<Error>();
 
@@ -106,9 +144,9 @@ public class Field
     public Result<Error> PlaceWall(Wall newWall)
     {
         if (!IsWalidPosition(newWall))
-            return new Error($"Wall {newWall} is invalid wall position");
+            return new InvalidWallPosition(newWall);
         if (OverlapsWithPlacedWalls(newWall))
-            return new Error($"Wall {newWall} overlaps with placed one");
+            return new WallOverlapsWithPlacedWall(newWall);
         _walls.Add(newWall);
         BlockWays(newWall);
         return new Ok<Error>();
