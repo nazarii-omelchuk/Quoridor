@@ -1,57 +1,78 @@
 ﻿using AI;
-using ConsoleClient;
 using ConsoleUtil;
 using Quoridor.Model;
 using Quoridor.Model.Entities;
 using Quoridor.Model.Pathfinding;
+using Quoridor.Model.Util;
 
-// var pathfinder = new AStarPathfinder();
-// var model = new QuoridorModel(pathfinder);
-// var ai = new MinimaxAi(pathfinder, 0);
-// model.StartNewGame();
-//
-// model.PlaceWall(PlayerNumber.First, new Wall(Orientation.Vertical, (2, 7)));
-// model.MovePlayer(PlayerNumber.Second, (3, 0));
-// model.MovePlayer(PlayerNumber.First, (4, 7));
-// model.PlaceWall(PlayerNumber.Second, new Wall(Orientation.Horizontal, (2, 0)));
-// model.PlaceWall(PlayerNumber.First, new Wall(Orientation.Vertical, (3, 7)));
-// model.PlaceWall(PlayerNumber.Second, new Wall(Orientation.Horizontal, (2, 1)));
-// model.PlaceWall(PlayerNumber.First, new Wall(Orientation.Vertical, (4, 7)));
-// Console.WriteLine(View.FieldToString(model.Field));
-// Console.WriteLine(Convertor.PlayerActionToString(ai.ProvideNextMove(PlayerNumber.Second, model.Field)));
-// Console.WriteLine();
-//
-// String[] commands = new[]
-// {
-//     "wall U8v",
-//     "move D1",
-//     "move E8",
-//     "wall U1H",
-//     "wall V8v",
-//     "wall U2H",
-//     "wall W8v",
-//     "wall U1H"
-// };
-// PlayerNumber playerNumber = PlayerNumber.First;
-// foreach (var command in commands)
-// {
-//     Console.WriteLine(Convertor.StringToPlayerAction(command, playerNumber).GetFirst());
-//     playerNumber = playerNumber.Opposite();
-// }
-// // var result = model.PlaceWall(PlayerNumber.Second, new Wall(Orientation.Horizontal, (2, 0)));
-// // if (result.HasValue)
-//     // Console.WriteLine(result.Get().Message);
-//
-// // var field = new Field();
-// // field.PlaceWall(new Wall(Orientation.Vertical, (2, 0)));
-// // field.PlaceWall(new Wall(Orientation.Vertical, (3, 0)));
-// // field.PlaceWall(new Wall(Orientation.Horizontal, (4, 1)));
-// // field.MovePlayer(PlayerNumber.First, (4, 2));
-// // foreach (var action in QuoridorModel.CalculateAvailableMovePositions(PlayerNumber.First, field))
-// // {
-// //     Console.WriteLine(action);
-// // }
-// // Console.WriteLine(field.ToString());
+var maxSearchDepth = 1;
+var pathfinder = new AStarPathfinder();
+var ai = new MinimaxAi(pathfinder, maxSearchDepth);
+var model = new QuoridorModel(pathfinder);
 
-var ai = new MinimaxWithAlphaBetAi(new AStarPathfinder(), 3);
-ai.ProvideNextMove(PlayerNumber.First, new Field());
+
+model.StartNewGame();
+
+string input = 
+    @"move E8
+move E2
+move E7
+move E3
+move E6
+move E4
+wall V6h
+wall W1h
+wall W4h
+move D4
+move E5
+move D5
+jump C5
+move D6
+move C4
+move C6
+wall T6h
+move B6
+wall S5v
+move C6
+wall U5v
+wall U3h
+wall S3v
+move C5
+wall U4h
+move B5
+move B4
+jump B3
+jump B2
+jump B1
+wall S1v
+wall U1v
+wall V3v
+jump B3
+wall T2v
+jump B1";
+List<string> movesString = input.Split('\n').ToList();
+ApplyMoves(model, movesString);
+var move = CalculateNextMove(model, ai);
+Console.WriteLine(move);
+
+
+void ApplyMoves(QuoridorModel model, List<string> moves)
+{
+    foreach (string move in moves)
+    {
+        PlayerNumber actorNumber = model.CurrentPlayer;
+        OneOf<PlayerAction, Error> result =  Convertor.StringToPlayerAction(move, actorNumber);
+        if (result.IsSecond)
+            throw new Exception(result.GetSecond().Message);
+        var action = result.GetFirst();
+        Option<Error> applyResult = model.ApplyAction(action);
+        if (applyResult.HasValue)
+            throw new Exception(applyResult.Get().Message);
+    }
+}
+
+PlayerAction CalculateNextMove(QuoridorModel model, IQuoridorAi ai)
+{
+    PlayerNumber playerNumber = model.CurrentPlayer;
+    return ai.ProvideNextMove(playerNumber, model.Field);
+}
