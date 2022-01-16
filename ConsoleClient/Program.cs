@@ -9,13 +9,14 @@ Console.Clear();
 const string greetingMessage =
      "Welcome to Quoridor Game!\n" +
      "Enter 'bot' if you want to play against bot\n" +
-     "Enter 'player' if you want to play against player\n";
+     "Enter 'player' if you want to play against player\n" +
+     "Enter 'exit' to exit\n";
 Console.Write(greetingMessage);
 string? userInput;
 while ((userInput = Console.ReadLine()) is not ("player" or "bot"))
 {
-     if (userInput is null) break;
-     Console.WriteLine("Enter 'bot' or 'player'");
+     if (userInput is null or "exit") break;
+     Console.WriteLine("Enter 'bot' or 'player' or 'exit'");
 }
 var model = new QuoridorModel(new AStarPathfinder());
 
