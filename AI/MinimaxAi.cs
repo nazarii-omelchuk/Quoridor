@@ -25,7 +25,7 @@ public class MinimaxAi : AbstractMiniMax
         {
             Point previousPlayerPosition = player.Position;
             ApplyAction(action, currentField);
-            int score = Minimax(currentField, playerMakingMove, _maxSearchDepth);
+            int score = Minimax(currentField, playerMakingMove.Opposite(), _maxSearchDepth);
             switch (playerMakingMove)
             {
                 case PlayerNumber.First when score > bestScore:
