@@ -20,8 +20,8 @@ public class NotThisPlayerTurn : Error
 
 public class QuoridorModel
 {
-    public Player Player1 { get; private set; }
-    public Player Player2 { get; private set; }
+    public Player? Player1 { get; private set; }
+    public Player? Player2 { get; private set; }
     public Field Field { get; private set; }
     public PlayerNumber CurrentPlayer { get; private set; }
     private bool _gameIsGoing = false;
